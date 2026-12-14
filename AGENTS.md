@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game simulation lives in `src/game/` and must not import React or touch the DOM (except `render.ts`, `loop.ts`, `audio.ts`), so it can be stepped in tests.
+- All tunable numbers go in `src/game/balance.ts`; levels are data in `src/game/levels.ts`. Why: easy tuning.
+- Tests live in `src/test/`, never under `src/routes/`.
