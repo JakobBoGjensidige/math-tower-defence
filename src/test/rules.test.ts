@@ -146,3 +146,14 @@ describe("diamonds and buffs", () => {
     expect(buffed.answerMath(true, 10, 3)).toBe(12);
   });
 });
+
+describe("overall difficulty", () => {
+  it("enemies have half their normal health", () => {
+    expect(BALANCE.enemyHpScale).toBe(0.5);
+    const game = newGame();
+    game.callNextWave();
+    run(game, 3);
+    const e = game.enemies[0]!;
+    expect(e.maxHp).toBeCloseTo(BALANCE.enemies[e.type].hp * level1.hpMult * 0.5, 5);
+  });
+});

@@ -54,6 +54,8 @@ export interface PowerUpStats {
 }
 
 export const BALANCE = {
+  /** Overall ease: every enemy gets this share of its normal health (0.5 = half as hard). */
+  enemyHpScale: 0.5,
   startLives: 20,
   sellRefund: 0.6,
   /** Seconds before the next wave starts by itself. */

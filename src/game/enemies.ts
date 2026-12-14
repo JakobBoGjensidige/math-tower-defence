@@ -6,7 +6,7 @@ import type { EnemyType } from "./types";
 
 export function spawnEnemy(w: World, type: EnemyType, path: Path, dist = 0): Enemy {
   const def = enemyStats(type);
-  const hp = def.hp * w.scaling.hp * w.mods.enemyHp;
+  const hp = def.hp * w.scaling.hp * w.mods.enemyHp * BALANCE.enemyHpScale;
   const pos = pointAt(path, dist);
   const e: Enemy = {
     id: w.nextId(),
