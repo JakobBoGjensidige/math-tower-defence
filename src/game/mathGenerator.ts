@@ -115,12 +115,12 @@ const GRADE_4_6: TypeDef[] = [
     weight: 10,
     reward: [5, 6, 8],
     gen: (rng, l) => {
-      const lo = lv(l, 10, 100, 1000);
-      const hi = lv(l, 99, 999, 9999);
+      const lo = lv(l, 1, 10, 10);
+      const hi = lv(l, 20, 50, 99);
       const a = ri(rng, lo, hi);
       const b = ri(rng, lo, hi);
       if (l === 2 && rng() < 0.4) {
-        const c = ri(rng, 100, 999);
+        const c = ri(rng, 10, 50);
         return { text: `${a} + ${b} + ${c}`, answer: a + b + c };
       }
       return { text: `${a} + ${b}`, answer: a + b };
@@ -131,8 +131,8 @@ const GRADE_4_6: TypeDef[] = [
     weight: 10,
     reward: [5, 6, 8],
     gen: (rng, l) => {
-      const lo = lv(l, 10, 100, 1000);
-      const hi = lv(l, 99, 999, 9999);
+      const lo = lv(l, 1, 10, 10);
+      const hi = lv(l, 20, 50, 99);
       const x = ri(rng, lo, hi);
       const y = ri(rng, lo, hi);
       let a = Math.max(x, y);
@@ -146,8 +146,8 @@ const GRADE_4_6: TypeDef[] = [
     weight: 12,
     reward: [5, 8, 12],
     gen: (rng, l) => {
-      const a = ri(rng, lv(l, 2, 2, 11), lv(l, 10, 9, 40));
-      const b = ri(rng, lv(l, 2, 11, 11), lv(l, 10, 99, 99));
+      const a = ri(rng, 2, lv(l, 10, 10, 9));
+      const b = ri(rng, lv(l, 2, 2, 11), lv(l, 5, 10, 20));
       return rng() < 0.5
         ? { text: `${a} · ${b}`, answer: a * b }
         : { text: `${b} · ${a}`, answer: a * b };
@@ -158,8 +158,8 @@ const GRADE_4_6: TypeDef[] = [
     weight: 10,
     reward: [6, 8, 12],
     gen: (rng, l) => {
-      const b = ri(rng, lv(l, 2, 2, 11), lv(l, 10, 9, 25));
-      const q = ri(rng, lv(l, 2, 11, 11), lv(l, 10, 99, 60));
+      const b = ri(rng, 2, lv(l, 5, 10, 9));
+      const q = ri(rng, lv(l, 2, 2, 11), lv(l, 10, 10, 20));
       return { text: `${b * q} : ${b}`, answer: q };
     },
   },
@@ -168,7 +168,7 @@ const GRADE_4_6: TypeDef[] = [
     weight: 6,
     reward: [6, 7, 8],
     gen: (rng, l) => {
-      const d = ri(rng, lv(l, 3, 5, 7), lv(l, 8, 12, 20));
+      const d = ri(rng, lv(l, 3, 3, 4), lv(l, 6, 8, 10));
       if (rng() < 0.5) {
         const a = ri(rng, 1, d - 2);
         const b = ri(rng, 1, d - 1 - a);
@@ -187,11 +187,11 @@ const GRADE_4_6: TypeDef[] = [
       let d1: number;
       let d2: number;
       if (l === 0) {
-        d1 = ri(rng, 2, 6);
-        d2 = d1 * ri(rng, 2, 3);
+        d1 = ri(rng, 2, 4);
+        d2 = d1 * 2;
       } else {
-        const lo = lv(l, 2, 2, 3);
-        const hi = lv(l, 6, 6, 12);
+        const lo = 2;
+        const hi = lv(l, 4, 4, 6);
         d1 = ri(rng, lo, hi);
         d2 = ri(rng, lo, hi);
         if (d2 === d1) d2 = d1 === hi ? lo : d1 + 1;
@@ -214,10 +214,10 @@ const GRADE_4_6: TypeDef[] = [
     weight: 5,
     reward: [7, 8, 10],
     gen: (rng, l) => {
-      const d = ri(rng, 2, lv(l, 6, 10, 15));
+      const d = ri(rng, 2, lv(l, 4, 6, 8));
       let n = ri(rng, 1, d - 1);
       while (gcd(n, d) !== 1) n -= 1;
-      const k = ri(rng, 2, lv(l, 4, 6, 9));
+      const k = ri(rng, 2, lv(l, 3, 4, 5));
       return {
         text: `Forkort brøken ${n * k}/${d * k} mest muligt`,
         answer: n / d,
@@ -232,9 +232,9 @@ const GRADE_4_6: TypeDef[] = [
     weight: 6,
     reward: [7, 9, 11],
     gen: (rng, l) => {
-      const d = ri(rng, 2, lv(l, 5, 8, 12));
+      const d = ri(rng, 2, lv(l, 4, 5, 6));
       const n = l === 0 ? 1 : ri(rng, 1, d - 1);
-      const m = ri(rng, 2, lv(l, 10, 12, 25));
+      const m = ri(rng, 2, lv(l, 5, 10, 10));
       return { text: `Hvad er ${n}/${d} af ${d * m}?`, answer: n * m };
     },
   },
@@ -243,8 +243,8 @@ const GRADE_4_6: TypeDef[] = [
     weight: 8,
     reward: [6, 8, 10],
     gen: (rng, l) => {
-      const s = lv(l, 10, 100, 100);
-      const max = lv(l, 99, 2000, 9999);
+      const s = 10;
+      const max = lv(l, 50, 99, 200);
       let x = ri(rng, 1, max);
       let y = ri(rng, 1, max);
       if (l === 2) y = Math.max(10, Math.round(y / 10) * 10);
@@ -260,10 +260,10 @@ const GRADE_4_6: TypeDef[] = [
     weight: 5,
     reward: [7, 9, 13],
     gen: (rng, l) => {
-      const s = lv(l, 10, 100, 10);
-      let a = ri(rng, lv(l, 1, 1, 11), lv(l, 99, 999, 199));
+      const s = 10;
+      let a = ri(rng, 1, lv(l, 20, 30, 50));
       if (a % s === 0) a += 1;
-      const n = ri(rng, lv(l, 2, 2, 11), lv(l, 9, 9, 20));
+      const n = ri(rng, 2, lv(l, 5, 9, 9));
       return { text: `${formatNumber(a / s)} · ${n}`, answer: r4((a * n) / s) };
     },
   },
@@ -272,10 +272,10 @@ const GRADE_4_6: TypeDef[] = [
     weight: 5,
     reward: [8, 10, 14],
     gen: (rng, l) => {
-      const s = lv(l, 10, 100, 10);
-      let q = ri(rng, lv(l, 1, 1, 11), lv(l, 99, 999, 199));
+      const s = 10;
+      let q = ri(rng, 1, lv(l, 20, 30, 50));
       if (q % s === 0) q += 1;
-      const n = ri(rng, lv(l, 2, 2, 11), lv(l, 9, 9, 20));
+      const n = ri(rng, 2, lv(l, 5, 9, 9));
       return { text: `${formatNumber((q * n) / s)} : ${n}`, answer: r4(q / s) };
     },
   },
@@ -294,35 +294,35 @@ const GRADE_4_6: TypeDef[] = [
       }
       const v = ri(rng, 0, 2);
       if (l === 1) {
-        const a = ri(rng, 2, 12);
-        const b = ri(rng, 2, 12);
+        const a = ri(rng, 2, 9);
+        const b = ri(rng, 2, 9);
         if (v === 0) {
           const c = ri(rng, 1, Math.min(30, a * b - 1));
           return { text: `${a} · ${b} - ${c}`, answer: a * b - c };
         }
         if (v === 1) {
-          const c = ri(rng, 5, 40);
+          const c = ri(rng, 5, 20);
           return { text: `${c} + ${a} · ${b}`, answer: c + a * b };
         }
-        const c = ri(rng, 2, 30);
+        const c = ri(rng, 2, 20);
         return { text: `${a * b} : ${a} + ${c}`, answer: b + c };
       }
       if (v === 0) {
-        const a = ri(rng, 2, 15);
-        const b = ri(rng, 2, 15);
+        const a = ri(rng, 2, 9);
+        const b = ri(rng, 2, 9);
         const c = ri(rng, 2, 9);
         const d = ri(rng, 1, Math.min(30, (a + b) * c - 1));
         return { text: `(${a} + ${b}) · ${c} - ${d}`, answer: (a + b) * c - d };
       }
       if (v === 1) {
-        const a = ri(rng, 2, 12);
-        const b = ri(rng, 2, 12);
-        const c = ri(rng, 2, 12);
-        const d = ri(rng, 2, 12);
+        const a = ri(rng, 2, 9);
+        const b = ri(rng, 2, 9);
+        const c = ri(rng, 2, 9);
+        const d = ri(rng, 2, 9);
         return { text: `${a} · ${b} + ${c} · ${d}`, answer: a * b + c * d };
       }
-      const a = ri(rng, 3, 12);
-      const b = ri(rng, 3, 12);
+      const a = ri(rng, 3, 9);
+      const b = ri(rng, 3, 9);
       const c = ri(rng, 2, 9);
       const q = ri(rng, 2, 8);
       return { text: `${a} · ${b} - ${c * q} : ${c}`, answer: a * b - q };
@@ -334,7 +334,7 @@ const GRADE_4_6: TypeDef[] = [
     reward: [5, 6, 8],
     gen: (rng, l) => {
       if (l < 2 && rng() < 0.4) {
-        const places = lv(l, 3, 5, 5);
+        const places = lv(l, 2, 3, 3);
         const parts: string[] = [];
         let value = 0;
         for (let i = places - 1; i >= 0; i--) {
@@ -348,8 +348,8 @@ const GRADE_4_6: TypeDef[] = [
         return { text: `Skriv tallet: ${list}`, answer: value };
       }
       if (l === 2) {
-        const whole = ri(rng, 10, 999);
-        const decimals = ri(rng, 2, 3);
+        const whole = ri(rng, 1, 99);
+        const decimals = ri(rng, 1, 2);
         let frac = "";
         for (let i = 0; i < decimals; i++) frac += String(ri(rng, i === decimals - 1 ? 1 : 0, 9));
         const shown = `${whole},${frac}`;
@@ -367,7 +367,7 @@ const GRADE_4_6: TypeDef[] = [
           answer: Number(digits[digits.length - 1 - i] ?? "0"),
         };
       }
-      const n = ri(rng, lv(l, 100, 10000, 0), lv(l, 9999, 999999, 0));
+      const n = ri(rng, lv(l, 10, 100, 0), lv(l, 999, 9999, 0));
       const digits = String(n);
       const i = ri(rng, 0, digits.length - 1);
       return {
@@ -382,7 +382,7 @@ const GRADE_4_6: TypeDef[] = [
     reward: [5, 7, 9],
     gen: (rng, l) => {
       if (l === 2) {
-        let v = ri(rng, 1001, 99999);
+        let v = ri(rng, 1001, 9999);
         if (v % 10 === 0) v += ri(rng, 1, 9);
         const shown = formatNumber(v / 1000);
         const mode = ri(rng, 0, 2);
@@ -391,7 +391,7 @@ const GRADE_4_6: TypeDef[] = [
         return { text: `Afrund ${shown} til to decimaler`, answer: Math.round(v / 10) / 100 };
       }
       const big = l === 1;
-      const n = big ? ri(rng, 1000, 99999) : ri(rng, 101, 999);
+      const n = big ? ri(rng, 1000, 9999) : ri(rng, 101, 999);
       const toHigher = rng() < 0.5;
       const unit = big ? (toHigher ? 1000 : 100) : toHigher ? 100 : 10;
       const name = unit === 10 ? "tier" : unit === 100 ? "hundrede" : "tusinde";
@@ -415,7 +415,7 @@ const GRADE_7_9: TypeDef[] = [
     weight: 9,
     reward: [6, 7, 10],
     gen: (rng, l) => {
-      const m = lv(l, 10, 20, 50);
+      const m = lv(l, 10, 15, 20);
       let a = nz(rng, m);
       const b = nz(rng, m);
       if (a > 0 && b > 0) a = -a;
@@ -435,7 +435,7 @@ const GRADE_7_9: TypeDef[] = [
     weight: 8,
     reward: [6, 8, 11],
     gen: (rng, l) => {
-      const m = lv(l, 9, 12, 15);
+      const m = lv(l, 6, 9, 10);
       let a = nz(rng, m, 2);
       const b = nz(rng, m, 2);
       if (a > 0 && b > 0) a = -a;
@@ -452,9 +452,9 @@ const GRADE_7_9: TypeDef[] = [
     weight: 8,
     reward: [7, 8, 10],
     gen: (rng, l) => {
-      const m = lv(l, 10, 15, 30);
+      const m = lv(l, 10, 12, 15);
       const x = ri(rng, -m, m);
-      const a = ri(rng, 2, lv(l, 12, 20, 40));
+      const a = ri(rng, 2, lv(l, 10, 12, 15));
       const v = ri(rng, 0, l === 0 ? 2 : 3);
       const eq =
         v === 0
@@ -473,10 +473,10 @@ const GRADE_7_9: TypeDef[] = [
     weight: 9,
     reward: [10, 12, 16],
     gen: (rng, l) => {
-      const m = lv(l, 8, 12, 15);
+      const m = lv(l, 6, 9, 10);
       const x = ri(rng, -m, m);
-      const a = ri(rng, 2, lv(l, 5, 9, 12));
-      const b = nz(rng, lv(l, 10, 20, 30));
+      const a = ri(rng, 2, lv(l, 4, 6, 9));
+      const b = nz(rng, lv(l, 10, 12, 15));
       if (l === 2 && rng() < 0.5) {
         const c = ri(rng, 1, a - 1);
         const d = (a - c) * x + b;
@@ -491,10 +491,10 @@ const GRADE_7_9: TypeDef[] = [
     weight: 6,
     reward: [11, 14, 18],
     gen: (rng, l) => {
-      const m = lv(l, 6, 10, 15);
+      const m = lv(l, 5, 6, 8);
       const x = ri(rng, -m, m);
-      const a = ri(rng, 2, lv(l, 5, 8, 12));
-      const b = nz(rng, lv(l, 9, 12, 20));
+      const a = ri(rng, 2, lv(l, 4, 5, 6));
+      const b = nz(rng, lv(l, 5, 8, 10));
       if (l === 2 && rng() < 0.4) {
         const d = nz(rng, 20);
         return { text: `Løs ligningen: ${a}(x ${st(b)}) ${st(d)} = ${a * (x + b) + d}`, answer: x };
@@ -507,8 +507,8 @@ const GRADE_7_9: TypeDef[] = [
     weight: 7,
     reward: [7, 9, 13],
     gen: (rng, l) => {
-      const p = pick(rng, lv(l, [10, 20, 25, 50, 75], [5, 15, 30, 35, 40, 45, 60, 70, 80, 90], [8, 12, 17, 23, 65, 120, 150]));
-      const n = ri(rng, 1, 20) * lv(l, 20, 20, 50);
+      const p = pick(rng, lv(l, [10, 20, 25, 50, 75], [5, 15, 30, 35, 40, 45, 60, 70, 80, 90], [15, 35, 45, 60, 150]));
+      const n = ri(rng, 1, 10) * 20;
       return { text: `Hvad er ${p} % af ${n}?`, answer: r4((p * n) / 100) };
     },
   },
@@ -517,8 +517,8 @@ const GRADE_7_9: TypeDef[] = [
     weight: 6,
     reward: [10, 13, 17],
     gen: (rng, l) => {
-      const p = pick(rng, lv(l, [10, 20, 50], [5, 15, 25, 30, 40], [8, 12, 35, 45, 60]));
-      const n = ri(rng, 1, lv(l, 20, 25, 20)) * lv(l, 10, 20, 50);
+      const p = pick(rng, lv(l, [10, 20, 50], [5, 15, 25, 30, 40], [15, 30, 40, 75]));
+      const n = ri(rng, 1, 10) * lv(l, 10, 20, 20);
       const up = rng() < 0.5;
       const change = (p * n) / 100;
       if (l === 2 && rng() < 0.4) {
@@ -539,9 +539,9 @@ const GRADE_7_9: TypeDef[] = [
     weight: 5,
     reward: [10, 13, 16],
     gen: (rng, l) => {
-      const p = pick(rng, lv(l, [10, 20, 25, 50], [5, 15, 30, 40, 60, 75], [8, 12, 35, 45, 125]));
+      const p = pick(rng, lv(l, [10, 20, 25, 50], [5, 15, 30, 40, 60, 75], [15, 30, 40, 75]));
       const unit = 100 / gcd(p, 100);
-      const whole = unit * ri(rng, 1, lv(l, 10, 12, 15));
+      const whole = unit * ri(rng, 1, lv(l, 5, 6, 8));
       return { text: `${p} % af et tal er ${(p * whole) / 100}. Hvad er tallet?`, answer: whole };
     },
   },
@@ -601,7 +601,7 @@ const GRADE_7_9: TypeDef[] = [
       }
       const v = ri(rng, 0, 2);
       if (v === 0) {
-        const a = ri(rng, 11, 20);
+        const a = ri(rng, 11, 15);
         return { text: `√${a * a}`, answer: a };
       }
       if (v === 1) {
@@ -678,8 +678,8 @@ const GRADE_7_9: TypeDef[] = [
     weight: 5,
     reward: [7, 10, 14],
     gen: (rng, l) => {
-      const a = ri(rng, 2, lv(l, 12, 15, 25));
-      const b = ri(rng, 2, lv(l, 12, 15, 25));
+      const a = ri(rng, 2, lv(l, 10, 12, 15));
+      const b = ri(rng, 2, lv(l, 10, 12, 15));
       if (l === 0) {
         if (rng() < 0.3) return { text: `Et kvadrat har sidelængden ${a} cm. Hvad er arealet i cm²?`, answer: a * a };
         return { text: `Et rektangel har siderne ${a} cm og ${b} cm. Hvad er arealet i cm²?`, answer: a * b };
@@ -702,8 +702,8 @@ const GRADE_7_9: TypeDef[] = [
     weight: 4,
     reward: [6, 9, 14],
     gen: (rng, l) => {
-      const a = ri(rng, 2, lv(l, 15, 25, 40));
-      const b = ri(rng, 2, lv(l, 15, 25, 40));
+      const a = ri(rng, 2, lv(l, 10, 15, 20));
+      const b = ri(rng, 2, lv(l, 10, 15, 20));
       if (l === 0) {
         if (rng() < 0.3) return { text: `Et kvadrat har sidelængden ${a} cm. Hvad er omkredsen i cm?`, answer: 4 * a };
         return { text: `Et rektangel har siderne ${a} cm og ${b} cm. Hvad er omkredsen i cm?`, answer: 2 * (a + b) };
@@ -732,8 +732,8 @@ const GRADE_7_9: TypeDef[] = [
     weight: 5,
     reward: [10, 14, 20],
     gen: (rng, l) => {
-      const t = pick(rng, l === 0 ? TRIPLES.slice(0, 1) : l === 1 ? TRIPLES.slice(0, 3) : TRIPLES);
-      const k = ri(rng, 1, lv(l, 3, 3, 4));
+      const t = pick(rng, l === 0 ? TRIPLES.slice(0, 1) : l === 1 ? TRIPLES.slice(0, 2) : TRIPLES.slice(0, 3));
+      const k = ri(rng, 1, lv(l, 3, 2, 2));
       const [a, b, c] = [t[0] * k, t[1] * k, t[2] * k];
       if (l === 0 || (l === 1 && rng() < 0.6) || (l === 2 && rng() < 0.3)) {
         return {
