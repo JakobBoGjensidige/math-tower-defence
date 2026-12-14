@@ -161,18 +161,33 @@ export class Renderer {
       ellipse(c, rng() * FIELD.w, rng() * FIELD.h, 20 + rng() * 40, 8 + rng() * 14, i % 2 ? dark : light);
     }
     c.globalAlpha = 1;
+    const sun = c.createRadialGradient(120, 60, 20, 120, 60, 520);
+    sun.addColorStop(0, "rgba(255,250,200,0.3)");
+    sun.addColorStop(1, "rgba(255,250,200,0)");
+    c.fillStyle = sun;
+    c.fillRect(0, 0, FIELD.w, FIELD.h);
 
     const river = game.level.mechanics.river;
     if (river) {
+      line(c, river.points, river.width + 14, "#6f9a55");
       line(c, river.points, river.width + 8, "#3f8fc4");
       line(c, river.points, river.width, "#5fb8ea");
       line(c, river.points, river.width * 0.45, "#8fd4f5");
+      c.setLineDash([14, 30]);
+      line(c, river.points, 2, "rgba(255,255,255,0.6)");
+      c.setLineDash([]);
     }
 
     const paths = game.paths.map((p) => p.points);
+    for (const pts of paths) line(c, pts, 60, "rgba(60,90,30,0.35)");
     for (const pts of paths) line(c, pts, 52, "#7a5230");
     for (const pts of paths) line(c, pts, 44, "#d9ab6e");
     for (const pts of paths) line(c, pts, 26, "#e6c088");
+    for (let i = 0; i < 620; i++) {
+      const p = { x: rng() * FIELD.w, y: rng() * FIELD.h };
+      if (paths.every((pts) => distToPolyline(p, pts) > 19)) continue;
+      ellipse(c, p.x, p.y, 1.5 + rng() * 2.5, 1 + rng() * 1.5, i % 2 ? "rgba(122,82,48,0.4)" : "rgba(255,244,214,0.6)");
+    }
     if (river) {
       // Shallow ford where a path crosses the river.
       c.globalAlpha = 0.45;
@@ -204,20 +219,47 @@ export class Renderer {
         c.stroke();
       }
     }
+    for (let i = 0; i < 46; i++) {
+      const p = { x: 16 + rng() * (FIELD.w - 32), y: 20 + rng() * (FIELD.h - 36) };
+      if (!clear(p, 40)) continue;
+      ellipse(c, p.x, p.y + 5, 12, 4, "rgba(0,0,0,0.18)");
+      if (i % 2) {
+        poly(c, [p.x - 11, p.y + 5, p.x - 8, p.y - 5, p.x + 2, p.y - 9, p.x + 11, p.y - 2, p.x + 10, p.y + 5], "#a7adb3", "#6a7077");
+        poly(c, [p.x - 6, p.y - 3, p.x + 1, p.y - 7, p.x + 3, p.y - 2], "#cfd4d8");
+      } else {
+        circle(c, p.x - 6, p.y, 7, dark);
+        circle(c, p.x + 6, p.y, 7, dark);
+        circle(c, p.x, p.y - 4, 8, "#5fbf52");
+        circle(c, p.x - 3, p.y - 6, 1.6, "#ff6b8a");
+        circle(c, p.x + 4, p.y - 2, 1.6, "#ff6b8a");
+      }
+    }
+    const pines = game.level.theme === "mountain" || game.level.theme === "forest";
     const trees: Vec[] = [];
     for (let i = 0; i < 90 && trees.length < 26; i++) {
       const p = { x: 20 + rng() * (FIELD.w - 40), y: 30 + rng() * (FIELD.h - 50) };
       if (clear(p, 62) && trees.every((t) => Math.hypot(t.x - p.x, t.y - p.y) > 34)) trees.push(p);
     }
     trees.sort((a, b) => a.y - b.y);
-    for (const t of trees) {
-      ellipse(c, t.x, t.y + 6, 16, 6, "rgba(0,0,0,0.18)");
-      c.fillStyle = "#7a5230";
-      c.fillRect(t.x - 3, t.y - 8, 6, 14);
-      circle(c, t.x - 8, t.y - 14, 11, "#3f9a45");
-      circle(c, t.x + 8, t.y - 14, 11, "#3f9a45");
-      circle(c, t.x, t.y - 24, 13, "#52b356");
-    }
+    trees.forEach((t, i) => {
+      ellipse(c, t.x + 4, t.y + 7, 18, 6, "rgba(0,0,0,0.2)");
+      c.fillStyle = "#6b4526";
+      c.fillRect(t.x - 3, t.y - 8, 6, 15);
+      c.fillStyle = "#8b5e34";
+      c.fillRect(t.x - 3, t.y - 8, 2.5, 15);
+      if (pines && i % 3 !== 0) {
+        poly(c, [t.x - 16, t.y - 4, t.x + 16, t.y - 4, t.x, t.y - 26], "#2f7d46", "#1f5a31");
+        poly(c, [t.x - 13, t.y - 17, t.x + 13, t.y - 17, t.x, t.y - 37], "#3c9655", "#1f5a31");
+        poly(c, [t.x - 9, t.y - 29, t.x + 9, t.y - 29, t.x, t.y - 47], "#52b36a", "#1f5a31");
+      } else {
+        circle(c, t.x, t.y - 13, 15, "#2f7d3a");
+        circle(c, t.x - 9, t.y - 18, 11, "#3f9a45", "#2a6b33");
+        circle(c, t.x + 9, t.y - 18, 11, "#3f9a45", "#2a6b33");
+        circle(c, t.x, t.y - 27, 13, "#57b85a", "#2a6b33");
+        circle(c, t.x, t.y - 19, 10, "#57b85a");
+        circle(c, t.x - 4, t.y - 31, 5, "#86d97e");
+      }
+    });
 
     // Spawn portals and the exit gate where the paths meet the map edge.
     const edge = (p: Vec): Vec => ({ x: Math.max(20, Math.min(FIELD.w - 20, p.x)), y: Math.max(22, Math.min(FIELD.h - 22, p.y)) });
@@ -250,6 +292,11 @@ export class Renderer {
         }
       }
     }
+    const vig = c.createRadialGradient(FIELD.w / 2, FIELD.h / 2, FIELD.h * 0.45, FIELD.w / 2, FIELD.h / 2, FIELD.w * 0.72);
+    vig.addColorStop(0, "rgba(20,40,10,0)");
+    vig.addColorStop(1, "rgba(20,40,10,0.4)");
+    c.fillStyle = vig;
+    c.fillRect(0, 0, FIELD.w, FIELD.h);
     return canvas;
   }
 
@@ -398,9 +445,20 @@ export class Renderer {
 function drawTower(c: Ctx, t: Tower, time: number): void {
   const { x, y } = t;
   const grow = t.level * 2;
-  ellipse(c, x, y + 6, 26, 12, "rgba(0,0,0,0.22)");
+  ellipse(c, x + 3, y + 9, 29, 13, "rgba(0,0,0,0.25)");
+  ellipse(c, x, y + 8, 25, 11, "#857f70");
+  ellipse(c, x, y + 5, 25, 11, "#cbc4b1");
   if (t.type === "archer") {
     poly(c, [x - 14 - grow, y + 8, x + 14 + grow, y + 8, x + 11, y - 26, x - 11, y - 26], "#b9824a", "#6e4623");
+    poly(c, [x - 13 - grow, y + 7, x - 6, y + 7, x - 5, y - 25, x - 10, y - 25], "rgba(255,255,255,0.2)");
+    c.fillStyle = "#4a2f17";
+    c.beginPath();
+    c.arc(x, y + 1, 5, Math.PI, 0);
+    c.fill();
+    c.fillRect(x - 5, y + 1, 10, 7);
+    const tip = y - 54 - grow * 2;
+    c.fillRect(x - 1, tip - 13, 2, 14);
+    poly(c, [x + 1, tip - 13, x + 13, tip - 9 + Math.sin(time * 4 + t.id) * 1.5, x + 1, tip - 5], "#ffd84a", "#8a6200");
     c.fillStyle = "#8b5e34";
     c.fillRect(x - 15 - grow, y - 32, 30 + grow * 2, 8);
     poly(c, [x - 19 - grow, y - 32, x + 19 + grow, y - 32, x, y - 54 - grow * 2], t.level === 2 ? "#d64545" : "#3fa34d", "#2b6b33");
@@ -416,6 +474,9 @@ function drawTower(c: Ctx, t: Tower, time: number): void {
   } else if (t.type === "cannon") {
     circle(c, x, y - 6, 19 + grow, "#9aa3ad", "#5d656e");
     circle(c, x, y - 6, 12 + grow, "#7c8690");
+    for (let i = 0; i < 6; i++) {
+      circle(c, x + Math.cos(i * 1.047) * (15.5 + grow), y - 6 + Math.sin(i * 1.047) * (15.5 + grow), 1.8, "#4f565e");
+    }
     c.save();
     c.translate(x, y - 12);
     c.rotate(t.angle);
@@ -427,7 +488,10 @@ function drawTower(c: Ctx, t: Tower, time: number): void {
     circle(c, x, y - 12, 7, "#4a505a");
   } else if (t.type === "mage") {
     poly(c, [x - 14 - grow, y + 8, x + 14 + grow, y + 8, x + 9, y - 28, x - 9, y - 28], "#8b5cf6", "#4c2a9c");
+    poly(c, [x - 13 - grow, y + 7, x - 6, y + 7, x - 4, y - 27, x - 8, y - 27], "rgba(255,255,255,0.22)");
     poly(c, [x - 16, y - 28, x + 16, y - 28, x, y - 52 - grow * 2], "#5b34c4", "#3a1f85");
+    circle(c, x - 5, y - 34, 1.8, "#fde68a");
+    circle(c, x + 4, y - 40, 1.4, "#fde68a");
     const glow = 6 + Math.sin(time * 5) * 1.5 + t.recoil * 3;
     circle(c, x, y - 58 - grow * 2, glow + 5, "rgba(233,121,249,0.35)");
     circle(c, x, y - 58 - grow * 2, glow, "#f0abfc", "#c026d3");
@@ -465,12 +529,24 @@ function drawEnemy(c: Ctx, e: Enemy, frozen: boolean): void {
   c.translate(e.x, e.y - lift + bob);
   c.scale(e.facing, 1);
   const r = e.radius;
+  if (!e.flying) {
+    const step = e.blocked || frozen ? 0 : Math.sin(e.phase * 10) * 3;
+    const fx = e.type === "wolf" ? 7 : r * 0.42;
+    const fy = e.type === "wolf" ? 8 : r - 1;
+    ellipse(c, -fx + step, fy, r * 0.32, 3, "#3a2a1c");
+    ellipse(c, fx - step, fy, r * 0.32, 3, "#3a2a1c");
+  }
   switch (e.type) {
     case "goblin":
       poly(c, [-r, -4, -r - 7, -11, -r + 4, -9], "#6cc24a", "#3c7d27");
       poly(c, [r, -4, r + 7, -11, r - 4, -9], "#6cc24a", "#3c7d27");
       circle(c, 0, 0, r - 1, "#7fd35a", "#3c7d27");
       eyes(c, 1, -2, 4, 2.6);
+      c.strokeStyle = "#2f5f1e";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(1, 2, 4, 0.2, Math.PI - 0.2);
+      c.stroke();
       break;
     case "wolf":
       c.strokeStyle = "#5c6072";
@@ -522,6 +598,7 @@ function drawEnemy(c: Ctx, e: Enemy, frozen: boolean): void {
       poly(c, [4, 6, 7, 14, 10, 6], "#ffffff");
       break;
   }
+  if (e.type !== "wolf" && e.type !== "flyer") circle(c, -r * 0.38, -r * 0.45, r * 0.24, "rgba(255,255,255,0.28)");
   if (e.hitFlash > 0) circle(c, 0, 0, r + 1, "rgba(255,255,255,0.55)");
   if (frozen || e.slowTimer > 0) circle(c, 0, 0, r + 2, frozen ? "rgba(150,220,255,0.55)" : "rgba(150,220,255,0.3)");
   c.restore();

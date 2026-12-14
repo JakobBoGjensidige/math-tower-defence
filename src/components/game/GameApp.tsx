@@ -16,9 +16,9 @@ import {
 import { Renderer } from "@/game/render";
 import { POWERUP_TYPES, TOWER_TYPES } from "@/game/types";
 
-const btn =
-  "rounded-lg border-2 border-foreground/30 bg-secondary px-3 py-2 text-lg font-bold text-secondary-foreground disabled:opacity-40";
-const btnOn = "rounded-lg border-2 border-foreground bg-primary px-3 py-2 text-lg font-bold text-primary-foreground";
+const btn = "g-btn";
+const btnOn = "g-btn g-btn-gold";
+const btnGo = "g-btn g-btn-green";
 const MATH_LEVELS: { id: MathLevel; label: string }[] = [
   { id: "easy", label: "Let" },
   { id: "normal", label: "Normal" },
@@ -49,16 +49,17 @@ export function GameApp() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 p-6 text-center">
-      <h1 className="text-5xl font-extrabold">Math Tower Defence</h1>
-      <p className="text-xl">Løs regnestykker, tjen mønter og byg tårne!</p>
-      <section>
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-5 p-6 text-center">
+      <p className="text-6xl leading-none" aria-hidden>🏰</p>
+      <h1 className="g-title text-5xl font-extrabold sm:text-6xl">Math Tower Defence</h1>
+      <p className="text-xl font-bold">Løs regnestykker, tjen mønter og byg tårne!</p>
+      <section className="g-panel w-full p-4">
         <h2 className="mb-2 text-2xl font-bold">Vælg klassetrin</h2>
-        <div className="flex justify-center gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           <button className={grade === "4-6" ? btnOn : btn} onClick={() => setGrade("4-6")}>4.-6. klasse</button>
           <button className={grade === "7-9" ? btnOn : btn} onClick={() => setGrade("7-9")}>7.-9. klasse</button>
         </div>
-        <div className="mt-2 flex justify-center gap-2">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           {MATH_LEVELS.map((m) => (
             <button key={m.id} className={mathLevel === m.id ? btnOn : btn} onClick={() => setMathLevel(m.id)}>
               {m.label}
@@ -66,18 +67,22 @@ export function GameApp() {
           ))}
         </div>
       </section>
-      <section>
+      <section className="g-panel w-full p-4">
         <h2 className="mb-2 text-2xl font-bold">Baner</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {LEVELS.map((l) => (
-            <button key={l.id} className={btn} onClick={() => setLevelId(l.id)}>
-              {l.id}. {l.name}
+            <button key={l.id} className={`${btn} flex items-center gap-2 text-left`} onClick={() => setLevelId(l.id)}>
+              <span className="g-badge">{l.id}</span>
+              <span className="min-w-0">{l.name}</span>
             </button>
           ))}
-          <button className={btn} onClick={() => setLevelId(ENDLESS_LEVEL.id)}>∞ Uendelig tilstand</button>
+          <button className={`${btn} flex items-center gap-2 text-left`} onClick={() => setLevelId(ENDLESS_LEVEL.id)}>
+            <span className="g-badge">∞</span>
+            <span className="min-w-0">Uendelig tilstand</span>
+          </button>
         </div>
       </section>
-      <button className={btnOn} onClick={() => setLevelId(1)}>Spil</button>
+      <button className={`${btnGo} px-12 py-3 text-3xl`} onClick={() => setLevelId(1)}>▶ Spil</button>
     </main>
   );
 }
@@ -115,33 +120,33 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
   const res = hud?.result ?? null;
 
   return (
-    <main className="flex min-h-screen flex-col gap-2 p-2 lg:flex-row">
+    <main className="flex min-h-screen flex-col gap-4 p-3 lg:flex-row lg:items-start">
       <div className="relative min-w-0 flex-1">
         <canvas
           ref={canvasRef}
           width={960}
           height={600}
           onPointerDown={tap}
-          className="aspect-[8/5] w-full touch-none rounded-lg border-2 border-foreground/40"
+          className="g-frame aspect-[8/5] w-full touch-none"
         />
         {tip && (
-          <p className="absolute left-1/2 top-2 -translate-x-1/2 rounded-lg bg-card px-4 py-2 text-xl font-bold text-card-foreground shadow-md">
+          <p className="g-panel absolute left-1/2 top-4 -translate-x-1/2 px-4 py-2 text-xl font-bold">
             {tip}
           </p>
         )}
       </div>
 
       {game && hud && (
-        <aside className="flex shrink-0 flex-col gap-2 rounded-lg bg-card p-3 text-card-foreground lg:w-80">
+        <aside className="g-panel flex shrink-0 flex-col gap-3 p-3 lg:w-80">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xl font-bold">
-            <span>🪙 {hud.coins}</span>
-            <span>❤️ {hud.lives}</span>
-            <span>Bølge {hud.wave}{hud.totalWaves ? `/${hud.totalWaves}` : ""}</span>
+            <span className="g-chip">🪙 {hud.coins}</span>
+            <span className="g-chip">❤️ {hud.lives}</span>
+            <span className="g-chip">🚩 Bølge {hud.wave}{hud.totalWaves ? `/${hud.totalWaves}` : ""}</span>
             <button className={btn} onClick={() => game.setPaused(!hud.paused)}>{hud.paused ? "Fortsæt" : "Pause"}</button>
           </div>
-          {hud.assist && <span className="text-sm text-muted-foreground">Hjælpsom tilstand</span>}
+          {hud.assist && <span className="text-sm font-bold text-muted-foreground">🍀 Hjælpsom tilstand</span>}
 
-          <button className={btnOn} disabled={!hud.canCallWave} onClick={() => game.callNextWave()}>
+          <button className={`${btnGo} py-2 text-xl`} disabled={!hud.canCallWave} onClick={() => game.callNextWave()}>
             Start næste bølge{hud.callBonus > 0 ? ` (+${hud.callBonus} 🪙)` : ""}
             {hud.countdown !== null ? ` · ${hud.countdown}s` : ""}
           </button>
@@ -149,7 +154,7 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
           <MathPanel game={game} hud={hud} grade={grade} mathLevel={mathLevel} />
 
           {sel?.kind === "pad" && (
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-2">
               {TOWER_TYPES.map((t) => {
                 const cost = towerLevelStats(t, 0).cost;
                 return (
@@ -161,7 +166,7 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
             </div>
           )}
           {sel?.kind === "tower" && (
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 className={btn}
                 disabled={sel.upgradeCost === null || hud.coins < sel.upgradeCost}
@@ -172,9 +177,9 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
               <button className={btn} onClick={() => game.sell(sel.towerId)}>Sælg (+{sel.sellValue})</button>
             </div>
           )}
-          {!sel && <p className="text-sm text-muted-foreground">Tryk på en byggeplads eller et tårn på banen.</p>}
+          {!sel && <p className="text-center text-sm font-bold text-muted-foreground">Tryk på en byggeplads eller et tårn på banen.</p>}
 
-          <div className="grid grid-cols-2 gap-1">
+          <div className="grid grid-cols-2 gap-2">
             {POWERUP_TYPES.map((p) => {
               const def = BALANCE.powerUps[p];
               const cd = hud.cooldowns[p];
@@ -196,13 +201,13 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
       )}
 
       {res && (
-        <div className="fixed inset-0 flex items-center justify-center bg-foreground/60 p-4">
-          <div className="flex w-full max-w-sm flex-col gap-3 rounded-xl bg-card p-6 text-center text-card-foreground">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/60 p-4">
+          <div className="g-panel g-pop flex w-full max-w-sm flex-col gap-3 p-6 text-center">
             <h2 className="text-4xl font-extrabold">{res.won ? "Sejr!" : res.endless ? `Du nåede bølge ${res.wave}` : "Nederlag"}</h2>
-            <p className="text-4xl">{"★".repeat(res.stars)}{"☆".repeat(3 - res.stars)}</p>
+            <p className="g-stars text-6xl leading-none">{"★".repeat(res.stars)}{"☆".repeat(3 - res.stars)}</p>
             <p className="text-xl">Mønter tjent: {res.coinsEarned}</p>
             <p className="text-xl">Rigtige svar: {res.accuracy} % ({res.correct}/{res.total})</p>
-            {res.won && onNext && <button className={btnOn} onClick={onNext}>Næste bane</button>}
+            {res.won && onNext && <button className={`${btnGo} py-2 text-xl`} onClick={onNext}>Næste bane</button>}
             <button className={btn} onClick={onRetry}>Prøv igen</button>
             <button className={btn} onClick={onMenu}>Til menuen</button>
           </div>
@@ -256,14 +261,14 @@ function MathPanel({ game, hud, grade, mathLevel }: { game: Game; hud: HudState;
   };
 
   return (
-    <div className={`flex flex-col gap-2 rounded-lg border-2 p-2 ${locked ? "animate-pulse border-destructive" : "border-foreground/30"}`}>
+    <div className={`g-math flex flex-col gap-2 p-2 ${locked ? "g-shake" : ""}`}>
       {bonus && (
         <p className="flex items-center justify-between font-bold">
           Bonusopgave: lås byggepladsen op!
           <button className="underline" onClick={() => game.cancelBonus()}>Fortryd</button>
         </p>
       )}
-      <p className="min-h-16 text-center text-2xl font-extrabold">{displayText(problem)}</p>
+      <p className="g-slate min-h-16 text-center text-2xl font-extrabold">{displayText(problem)}</p>
       <input
         aria-label="Dit svar"
         inputMode="none"
@@ -272,16 +277,16 @@ function MathPanel({ game, hud, grade, mathLevel }: { game: Game; hud: HudState;
         disabled={locked}
         onChange={(e) => setInput(e.target.value.replace(/[^0-9,./-]/g, ""))}
         onKeyDown={(e) => e.key === "Enter" && submit()}
-        className="rounded-lg border-2 border-foreground/40 bg-background p-2 text-center text-2xl font-bold"
+        className="rounded-xl border-[3px] border-[var(--wood-dark)] bg-white p-2 text-center text-2xl font-extrabold text-card-foreground outline-hidden focus:border-[var(--gold-dark)]"
       />
       <p className={`min-h-6 text-center font-bold ${note && !note.ok ? "text-destructive" : ""}`}>
         {note?.text ?? (hud.streak >= 2 ? `Stime: ${hud.streak} i træk (×${hud.multiplier})` : "")}
       </p>
-      <div className="grid grid-cols-4 gap-1">
+      <div className="grid grid-cols-4 gap-2">
         {KEYS.map((k) => (
-          <button key={k} className={btn} onClick={() => press(k)}>{k}</button>
+          <button key={k} className="g-btn g-key" onClick={() => press(k)}>{k}</button>
         ))}
-        <button className={`${btnOn} col-span-2`} onClick={submit}>OK</button>
+        <button className={`${btnGo} col-span-2 text-xl`} onClick={submit}>OK</button>
       </div>
     </div>
   );
