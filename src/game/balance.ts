@@ -1,4 +1,4 @@
-import type { DamageKind, EnemyType, PowerUpType, TowerType } from "./types";
+import type { BuffId, DamageKind, EnemyType, PowerUpType, TowerType } from "./types";
 
 /**
  * Every tunable number in the game lives here.
@@ -147,6 +147,16 @@ export const BALANCE = {
     reinforce: { name: "Forstærkning", hint: "Tryk på vejen: 2 soldater spærrer den.", icon: "🛡️", cost: 70, cooldown: 35, needsTarget: true },
     gold: { name: "Guldfeber", hint: "+50 % mønter i 15 sekunder.", icon: "💰", cost: 40, cooldown: 45, needsTarget: false },
   } satisfies Record<PowerUpType, PowerUpStats>,
+
+  /** Diamonds for a win, by stars (index 0 = no stars). */
+  diamondsPerStars: [0, 1, 2, 3],
+  /** Buffs bought with diamonds in the menu. `cost` is in diamonds. */
+  buffs: {
+    towerStart: { name: "Mesterbygger", hint: "Alle tårne du bygger starter på niveau 2.", icon: "🏗️", cost: 5, towerLevel: 1 },
+    startCoins: { name: "Skattekiste", hint: "+50 mønter fra start på hver bane.", icon: "🧰", cost: 2, coins: 50 },
+    extraLives: { name: "Ekstra hjerter", hint: "+5 liv på hver bane.", icon: "💖", cost: 3, lives: 5 },
+    mathBonus: { name: "Klog ugle", hint: "+20 % mønter for rigtige svar.", icon: "🦉", cost: 3, multiplier: 1.2 },
+  } satisfies Record<BuffId, { name: string; hint: string; icon: string; cost: number; [extra: string]: string | number }>,
 
   meteor: { damage: 160, radius: 85 },
   freezeTime: 3,

@@ -15,3 +15,8 @@ export function starsForLives(won: boolean, livesLeft: number): number {
   if (livesLeft >= BALANCE.stars.two) return 2;
   return 1;
 }
+
+/** Diamonds for a finished level: none when lost, otherwise more for more stars. */
+export function diamondsForStars(stars: number): number {
+  return BALANCE.diamondsPerStars[Math.max(0, Math.min(3, stars))] ?? 0;
+}

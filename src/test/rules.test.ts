@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AdaptiveTracker, assess, modsForLevel } from "@/game/adaptive";
 import { BALANCE } from "@/game/balance";
-import { starsForLives, streakMultiplier } from "@/game/economy";
+import { diamondsForStars, starsForLives, streakMultiplier } from "@/game/economy";
 import { Game } from "@/game/engine";
 import { LEVELS } from "@/game/levels";
 import { mulberry32 } from "@/game/rng";
@@ -118,5 +118,31 @@ describe("adaptive assist", () => {
     for (let i = 0; i < 8; i++) tracker.recordAnswer(i % 4 !== 0, 8);
     for (let i = 0; i < 10; i++) tracker.update(200 + i);
     expect(tracker.level).toBe(0);
+  });
+});
+
+describe("diamonds and buffs", () => {
+  it("a win gives one diamond per star, a loss gives none", () => {
+    expect(diamondsForStars(0)).toBe(0);
+    expect(diamondsForStars(1)).toBe(1);
+    expect(diamondsForStars(3)).toBe(3);
+  });
+
+  it("the tower buff makes every tower you place start at level 2", () => {
+    const game = new Game({ level: level1, adaptiveEnabled: false, tutorial: false, buffs: ["towerStart"] });
+    game.coins = 1000;
+    expect(game.build(0, "archer")).toBe(true);
+    expect(game.towers[0]?.level).toBe(1); // level index 1 = shown as level 2
+    expect(game.coins).toBe(1000 - BALANCE.towers.archer.levels[0].cost);
+  });
+
+  it("without buffs a tower starts at level 1, and the other buffs add coins and lives", () => {
+    const plain = newGame();
+    plain.build(0, "archer");
+    expect(plain.towers[0]?.level).toBe(0);
+    const buffed = new Game({ level: level1, adaptiveEnabled: false, tutorial: false, buffs: ["startCoins", "extraLives", "mathBonus"] });
+    expect(buffed.coins).toBe(level1.startCoins + 50);
+    expect(buffed.lives).toBe(BALANCE.startLives + 5);
+    expect(buffed.answerMath(true, 10, 3)).toBe(12);
   });
 });

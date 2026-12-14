@@ -1,14 +1,14 @@
 import { AdaptiveTracker, NEUTRAL_MODS, type AdaptiveMods } from "./adaptive";
 import { BALANCE, enemyStats, towerLevelStats } from "./balance";
 import { updateProjectiles } from "./collisions";
-import { starsForLives, streakMultiplier } from "./economy";
+import { diamondsForStars, starsForLives, streakMultiplier } from "./economy";
 import { burst, floatText, ring, updateParticles } from "./effects";
 import { spawnEnemy, updateEnemies, updateSoldiers } from "./enemies";
 import type { Enemy, PadState, Particle, Projectile, Soldier, Tower, World } from "./entities";
 import type { LevelConfig } from "./levels";
 import { buildPath, nearestOnPath, pointAt, type Path } from "./pathing";
 import { sellValue, towerRange, updateTowers, upgradeCost } from "./towers";
-import type { PowerUpType, Sfx, TowerType } from "./types";
+import type { BuffId, PowerUpType, Sfx, TowerType } from "./types";
 import { endlessScaling, flattenWave, generateEndlessWave, type SpawnEvent } from "./waves";
 
 export type Selection =
@@ -30,6 +30,8 @@ export interface GameResult {
   endless: boolean;
   won: boolean;
   stars: number;
+  /** Diamonds won (only on a win). */
+  diamonds: number;
   coinsEarned: number;
   correct: number;
   total: number;
@@ -68,6 +70,8 @@ export interface GameOptions {
   level: LevelConfig;
   adaptiveEnabled: boolean;
   tutorial: boolean;
+  /** Buffs bought with diamonds in the menu. */
+  buffs?: readonly BuffId[];
   onHud?: (hud: HudState) => void;
   onEnd?: (result: GameResult) => void;
   sfx?: (name: Sfx) => void;
@@ -118,6 +122,8 @@ export class Game implements World {
   private hudClock = 0;
   private adaptClock = 0;
   private readonly adaptive = new AdaptiveTracker();
+  private readonly buildLevel: number;
+  private readonly mathBonus: number;
   private readonly opts: GameOptions;
   private readonly rng: () => number;
 
@@ -138,7 +144,11 @@ export class Game implements World {
       locked: pad.locked === true,
       towerId: null,
     }));
-    this.coins = opts.level.startCoins;
+    const has = (id: BuffId): boolean => opts.buffs?.includes(id) === true;
+    this.coins = opts.level.startCoins + (has("startCoins") ? BALANCE.buffs.startCoins.coins : 0);
+    if (has("extraLives")) this.lives += BALANCE.buffs.extraLives.lives;
+    this.buildLevel = has("towerStart") ? BALANCE.buffs.towerStart.towerLevel : 0;
+    this.mathBonus = has("mathBonus") ? BALANCE.buffs.mathBonus.multiplier : 1;
     this.scaling = { hp: opts.level.hpMult, speed: opts.level.speedMult };
     this.tutorialStep = opts.tutorial ? 0 : -1;
     this.pushHud();
@@ -261,11 +271,13 @@ export class Game implements World {
   private finish(won: boolean): void {
     if (this.result) return;
     const { correct, total, coinsEarned } = this.stats;
+    const stars = starsForLives(won, this.lives);
     this.result = {
       levelId: this.level.id,
       endless: this.level.endless === true,
       won,
-      stars: starsForLives(won, this.lives),
+      stars,
+      diamonds: diamondsForStars(stars),
       coinsEarned,
       correct,
       total,
@@ -304,7 +316,7 @@ export class Game implements World {
     }
     this.stats.correct += 1;
     this.streak += 1;
-    const coins = this.earn(reward * streakMultiplier(this.streak) * this.mods.coinBonus);
+    const coins = this.earn(reward * streakMultiplier(this.streak) * this.mods.coinBonus * this.mathBonus);
     if (this.tutorialStep === 0) this.tutorialStep = 1;
     this.sfx("coin");
     this.pushHud();
@@ -373,7 +385,7 @@ export class Game implements World {
       id: this.nextId(),
       padId,
       type,
-      level: 0,
+      level: this.buildLevel,
       x: pad.x,
       y: pad.y,
       cooldown: 0,

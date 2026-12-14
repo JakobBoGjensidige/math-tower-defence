@@ -5,6 +5,8 @@ export interface Vec {
 export type TowerType = "archer" | "cannon" | "mage" | "frost";
 export type EnemyType = "goblin" | "wolf" | "orc" | "knight" | "flyer" | "boss";
 export type PowerUpType = "meteor" | "freeze" | "reinforce" | "gold";
+export type BuffId = "towerStart" | "startCoins" | "extraLives" | "mathBonus";
+export const BUFF_IDS: readonly BuffId[] = ["towerStart", "startCoins", "extraLives", "mathBonus"];
 export type DamageKind = "physical" | "magic";
 export type Sfx =
   | "coin"

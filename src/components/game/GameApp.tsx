@@ -14,7 +14,7 @@ import {
   type Problem,
 } from "@/game/mathGenerator";
 import { Renderer } from "@/game/render";
-import { POWERUP_TYPES, TOWER_TYPES } from "@/game/types";
+import { BUFF_IDS, POWERUP_TYPES, TOWER_TYPES, type BuffId } from "@/game/types";
 
 const btn = "g-btn";
 const btnOn = "g-btn g-btn-gold";
@@ -32,6 +32,14 @@ export function GameApp() {
   const [mathLevel, setMathLevel] = useState<MathLevel>("normal");
   const [levelId, setLevelId] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [diamonds, setDiamonds] = useState(0);
+  const [buffs, setBuffs] = useState<BuffId[]>([]);
+  const buy = (id: BuffId) => {
+    const cost = BALANCE.buffs[id].cost;
+    if (buffs.includes(id) || diamonds < cost) return;
+    setDiamonds(diamonds - cost);
+    setBuffs([...buffs, id]);
+  };
   const level = levelId === null ? undefined : getLevel(levelId);
 
   if (level) {
@@ -41,6 +49,8 @@ export function GameApp() {
         level={level}
         grade={grade}
         mathLevel={mathLevel}
+        buffs={buffs}
+        onDiamonds={(n) => setDiamonds((d) => d + n)}
         onMenu={() => setLevelId(null)}
         onRetry={() => setAttempt((a) => a + 1)}
         onNext={getLevel(level.id + 1) && !level.endless ? () => setLevelId(level.id + 1) : null}
@@ -82,6 +92,31 @@ export function GameApp() {
           </button>
         </div>
       </section>
+      <section className="g-panel w-full p-4">
+        <h2 className="mb-1 text-2xl font-bold">Diamantbutik <span className="g-chip ml-2">💎 {diamonds}</span></h2>
+        <p className="mb-3 font-bold text-muted-foreground">Vind en bane for at få diamanter: 1 for hver stjerne.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {BUFF_IDS.map((id) => {
+            const b = BALANCE.buffs[id];
+            const owned = buffs.includes(id);
+            return (
+              <button
+                key={id}
+                className={`${owned ? btnOn : btn} flex items-center gap-3 text-left`}
+                disabled={!owned && diamonds < b.cost}
+                onClick={() => buy(id)}
+              >
+                <span className="text-3xl" aria-hidden>{b.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block">{b.name}</span>
+                  <span className="block text-sm font-bold opacity-80">{b.hint}</span>
+                </span>
+                <span className="shrink-0">{owned ? "✔ Købt" : `💎 ${b.cost}`}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
       <button className={`${btnGo} px-12 py-3 text-3xl`} onClick={() => setLevelId(1)}>▶ Spil</button>
     </main>
   );
@@ -91,12 +126,15 @@ interface ViewProps {
   level: LevelConfig;
   grade: Grade;
   mathLevel: MathLevel;
+  buffs: readonly BuffId[];
+  onDiamonds: (n: number) => void;
   onMenu: () => void;
   onRetry: () => void;
   onNext: (() => void) | null;
 }
 
-function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProps) {
+function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry, onNext }: ViewProps) {
+  const start = useRef({ buffs, onDiamonds });
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [hud, setHud] = useState<HudState | null>(null);
@@ -104,7 +142,15 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const g = new Game({ level, adaptiveEnabled: true, tutorial: level.id === 1, onHud: setHud, sfx: playSfx });
+    const g = new Game({
+      level,
+      adaptiveEnabled: true,
+      tutorial: level.id === 1,
+      buffs: start.current.buffs,
+      onHud: setHud,
+      onEnd: (r) => { if (r.diamonds > 0) start.current.onDiamonds(r.diamonds); },
+      sfx: playSfx,
+    });
     setGame(g);
     const stop = runLoop(g, canvas, new Renderer());
     return stop;
@@ -205,6 +251,7 @@ function GameView({ level, grade, mathLevel, onMenu, onRetry, onNext }: ViewProp
           <div className="g-panel g-pop flex w-full max-w-sm flex-col gap-3 p-6 text-center">
             <h2 className="text-4xl font-extrabold">{res.won ? "Sejr!" : res.endless ? `Du nåede bølge ${res.wave}` : "Nederlag"}</h2>
             <p className="g-stars text-6xl leading-none">{"★".repeat(res.stars)}{"☆".repeat(3 - res.stars)}</p>
+            {res.diamonds > 0 && <p className="text-2xl font-extrabold">+{res.diamonds} 💎 diamanter</p>}
             <p className="text-xl">Mønter tjent: {res.coinsEarned}</p>
             <p className="text-xl">Rigtige svar: {res.accuracy} % ({res.correct}/{res.total})</p>
             {res.won && onNext && <button className={`${btnGo} py-2 text-xl`} onClick={onNext}>Næste bane</button>}
