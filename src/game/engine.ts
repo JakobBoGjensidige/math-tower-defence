@@ -117,7 +117,7 @@ export class Game implements World {
   private queue: SpawnEvent[] = [];
   private waveClock = 0;
   private spawning = false;
-  private countdown = Infinity;
+  private countdown: number = BALANCE.firstWaveTimer;
   private ids = 1;
   private hudClock = 0;
   private adaptClock = 0;
@@ -232,7 +232,7 @@ export class Game implements World {
         this.spawning = false;
         this.countdown = this.hasMoreWaves ? BALANCE.betweenWaves : Infinity;
       }
-    } else if (this.waveIndex >= 0 && this.hasMoreWaves) {
+    } else if (this.hasMoreWaves) {
       this.countdown -= dt;
       if (this.countdown <= 0) this.startWave();
     }
@@ -257,6 +257,7 @@ export class Game implements World {
     this.waveClock = 0;
     this.spawning = true;
     this.countdown = Infinity;
+    this.tutorialStep = -1;
     const bridge = this.level.mechanics.bridge;
     if (bridge && !this.bridgeCollapsed && this.waveIndex >= bridge.afterWave) {
       this.bridgeCollapsed = true;
@@ -355,21 +356,18 @@ export class Game implements World {
   // ------------------------------------------------------------ Player actions
   callNextWave(): void {
     if (this.result || this.spawning || !this.hasMoreWaves) return;
-    if (this.waveIndex >= 0) {
-      const bonus = this.callBonus();
-      if (bonus > 0) {
-        const coins = this.earn(bonus);
-        floatText(this, 480, 60, `Tidlig start: +${coins}`, "#ffd84a", 20);
-        this.sfx("coin");
-      }
+    const bonus = this.callBonus();
+    if (bonus > 0) {
+      const coins = this.earn(bonus);
+      floatText(this, 480, 60, `Tidlig start: +${coins}`, "#ffd84a", 20);
+      this.sfx("coin");
     }
-    if (this.tutorialStep === 2) this.tutorialStep = -1;
     this.startWave();
     this.pushHud();
   }
 
   private callBonus(): number {
-    if (this.waveIndex < 0 || !Number.isFinite(this.countdown)) return 0;
+    if (!Number.isFinite(this.countdown)) return 0;
     return Math.min(
       BALANCE.earlyCallBonusMax,
       Math.max(0, Math.ceil(this.countdown * BALANCE.earlyCallBonusPerSecond)),

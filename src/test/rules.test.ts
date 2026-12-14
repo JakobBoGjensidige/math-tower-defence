@@ -147,6 +147,25 @@ describe("diamonds and buffs", () => {
   });
 });
 
+describe("timer at the start of a level", () => {
+  it("the first wave starts by itself after 50 seconds", () => {
+    const game = newGame();
+    expect(game.hud().countdown).toBe(50);
+    run(game, 49);
+    expect(game.hud().wave).toBe(0);
+    run(game, 2);
+    expect(game.hud().wave).toBe(1);
+  });
+
+  it("starting the first wave early pays a bonus", () => {
+    const game = newGame();
+    const coins = game.coins;
+    game.callNextWave();
+    expect(game.coins).toBeGreaterThan(coins);
+    expect(game.hud().wave).toBe(1);
+  });
+});
+
 describe("extra towers", () => {
   it("the crossbow and the lightning tower can be built and both hit flyers", () => {
     const game = newGame();

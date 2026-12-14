@@ -60,6 +60,8 @@ export const BALANCE = {
   sellRefund: 0.6,
   /** Seconds before the next wave starts by itself. */
   betweenWaves: 25,
+  /** Seconds from the start of a level until the first wave starts by itself. */
+  firstWaveTimer: 50,
   earlyCallBonusPerSecond: 1,
   earlyCallBonusMax: 25,
   /** Streak length -> coin multiplier, highest first. */
