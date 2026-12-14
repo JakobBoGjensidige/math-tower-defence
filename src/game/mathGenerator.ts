@@ -17,7 +17,6 @@ export type ProblemType =
   | "fraction_of"
   | "decimal_addsub"
   | "decimal_mul"
-  | "decimal_div"
   | "two_step"
   | "place_value"
   | "rounding"
@@ -265,18 +264,6 @@ const GRADE_4_6: TypeDef[] = [
       if (a % s === 0) a += 1;
       const n = ri(rng, 2, lv(l, 3, 5, 5));
       return { text: `${formatNumber(a / s)} · ${n}`, answer: r4((a * n) / s) };
-    },
-  },
-  {
-    type: "decimal_div",
-    weight: 5,
-    reward: [8, 10, 14],
-    gen: (rng, l) => {
-      const s = 10;
-      let q = ri(rng, 1, lv(l, 10, 15, 25));
-      if (q % s === 0) q += 1;
-      const n = ri(rng, 2, lv(l, 3, 5, 5));
-      return { text: `${formatNumber((q * n) / s)} : ${n}`, answer: r4(q / s) };
     },
   },
   {
@@ -805,6 +792,8 @@ export function generateProblem(
   level: MathLevel,
   rng: Rng,
   previous?: Pick<Problem, "text" | "type">,
+  /** Texts already shown; they are avoided as long as a new one can be found. */
+  seen?: ReadonlySet<string>,
 ): Problem {
   const defs = BANK[grade];
   const l = LEVEL_INDEX[level];
@@ -812,6 +801,7 @@ export function generateProblem(
     const def = pickType(defs, rng, previous?.type);
     const raw = def.gen(rng, l);
     if (attempt < 20 && (raw.text === previous?.text || !Number.isFinite(raw.answer))) continue;
+    if (attempt < 80 && seen?.has(raw.text)) continue;
     const answer = Object.is(raw.answer, -0) ? 0 : raw.answer;
     const problem: Problem = {
       text: raw.text,

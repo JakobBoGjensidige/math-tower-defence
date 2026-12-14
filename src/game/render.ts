@@ -497,6 +497,36 @@ function drawTower(c: Ctx, t: Tower, time: number): void {
     circle(c, x, y - 58 - grow * 2, glow, "#f0abfc", "#c026d3");
     c.fillStyle = "#fde68a";
     c.fillRect(x - 4, y - 14, 8, 10);
+  } else if (t.type === "crossbow") {
+    poly(c, [x - 12 - grow, y + 8, x + 12 + grow, y + 8, x + 9, y - 20, x - 9, y - 20], "#6b7280", "#374151");
+    poly(c, [x - 11 - grow, y + 7, x - 5, y + 7, x - 4, y - 19, x - 8, y - 19], "rgba(255,255,255,0.2)");
+    c.fillStyle = "#8b5e34";
+    c.fillRect(x - 14 - grow, y - 26, 28 + grow * 2, 7);
+    c.save();
+    c.translate(x, y - 30);
+    c.rotate(t.angle);
+    c.fillStyle = "#5a3a1c";
+    c.fillRect(-10 - t.recoil * 4, -3, 30 + grow * 2, 6);
+    c.strokeStyle = "#d64545";
+    c.lineWidth = 4 + t.level;
+    c.beginPath();
+    c.arc(4 - t.recoil * 4, 0, 16 + grow, -1.25, 1.25);
+    c.stroke();
+    c.fillStyle = "#e5e7eb";
+    c.fillRect(18 + grow * 2 - t.recoil * 4, -1.5, 9, 3);
+    c.restore();
+  } else if (t.type === "storm") {
+    poly(c, [x - 13 - grow, y + 8, x + 13 + grow, y + 8, x + 7, y - 34, x - 7, y - 34], "#3b4a7a", "#1f2a4d");
+    poly(c, [x - 12 - grow, y + 7, x - 6, y + 7, x - 3, y - 33, x - 6, y - 33], "rgba(255,255,255,0.2)");
+    c.fillStyle = "#facc15";
+    c.fillRect(x - 10 - grow, y - 12, 20 + grow * 2, 4);
+    c.fillRect(x - 8, y - 26, 16, 4);
+    c.fillStyle = "#9aa3ad";
+    c.fillRect(x - 1.5, y - 52 - grow * 2, 3, 20 + grow * 2);
+    const spark = 5 + Math.sin(time * 9 + t.id) * 1.5 + t.recoil * 5;
+    circle(c, x, y - 54 - grow * 2, spark + 5, "rgba(250,204,21,0.35)");
+    circle(c, x, y - 54 - grow * 2, spark, "#fef08a", "#ca8a04");
+    poly(c, [x + 2, y - 30, x - 5, y - 18, x, y - 18, x - 3, y - 6, x + 6, y - 21, x + 1, y - 21], "#fde047", "#a16207");
   } else {
     ellipse(c, x, y, 20 + grow, 10, "#d6f3ff");
     poly(c, [x, y - 50 - grow * 3, x + 12 + grow, y - 16, x, y + 4, x - 12 - grow, y - 16], "#8fdcff", "#3a9fd6");

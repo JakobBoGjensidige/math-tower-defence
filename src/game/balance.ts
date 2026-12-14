@@ -122,6 +122,30 @@ export const BALANCE = {
         { cost: 130, damage: 8, rate: 1.1, range: 135, slow: 0.55, slowTime: 2.2 },
       ],
     },
+    crossbow: {
+      name: "Armbrøst",
+      hint: "Skyder meget langt og hårdt, men langsomt. Rammer flyvere.",
+      icon: "🎯",
+      damageKind: "physical",
+      hitsAir: true,
+      levels: [
+        { cost: 130, damage: 55, rate: 0.45, range: 210 },
+        { cost: 120, damage: 90, rate: 0.5, range: 225 },
+        { cost: 180, damage: 140, rate: 0.55, range: 240 },
+      ],
+    },
+    storm: {
+      name: "Lyntårn",
+      hint: "Lyn rammer flere på én gang, også flyvere og riddere.",
+      icon: "⚡",
+      damageKind: "magic",
+      hitsAir: true,
+      levels: [
+        { cost: 150, damage: 16, rate: 0.8, range: 120, splash: 45 },
+        { cost: 130, damage: 26, rate: 0.9, range: 130, splash: 50 },
+        { cost: 200, damage: 40, rate: 1.0, range: 140, splash: 56 },
+      ],
+    },
   } satisfies Record<TowerType, TowerStats>,
 
   enemies: {

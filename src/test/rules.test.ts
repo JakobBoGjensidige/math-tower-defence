@@ -147,6 +147,18 @@ describe("diamonds and buffs", () => {
   });
 });
 
+describe("extra towers", () => {
+  it("the crossbow and the lightning tower can be built and both hit flyers", () => {
+    const game = newGame();
+    game.coins = 1000;
+    expect(game.build(0, "crossbow")).toBe(true);
+    expect(game.build(1, "storm")).toBe(true);
+    expect(game.towers.map((t) => t.type)).toEqual(["crossbow", "storm"]);
+    expect(BALANCE.towers.crossbow.hitsAir && BALANCE.towers.storm.hitsAir).toBe(true);
+    expect(BALANCE.towers.crossbow.levels[0].range).toBeGreaterThan(BALANCE.towers.archer.levels[2].range);
+  });
+});
+
 describe("trading lives for coins", () => {
   it("5 lives buy 200 coins, and the last 5 lives cannot be sold", () => {
     const game = newGame();

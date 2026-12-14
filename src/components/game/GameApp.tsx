@@ -199,6 +199,10 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
 
           <MathPanel game={game} hud={hud} grade={grade} mathLevel={mathLevel} />
 
+          <section aria-label="Tårne" className="flex flex-col gap-2 rounded-xl border-2 border-border p-2">
+          <h3 className="text-lg font-extrabold leading-tight">
+            🏰 Tårne <span className="text-sm font-bold text-muted-foreground">– bygges på en plads og bliver stående</span>
+          </h3>
           {sel?.kind === "pad" && (
             <div className="grid grid-cols-2 gap-2">
               {TOWER_TYPES.map((t) => {
@@ -224,7 +228,12 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
             </div>
           )}
           {!sel && <p className="text-center text-sm font-bold text-muted-foreground">Tryk på en byggeplads eller et tårn på banen.</p>}
+          </section>
 
+          <section aria-label="Kræfter" className="flex flex-col gap-2 rounded-xl border-2 border-dashed border-border p-2">
+          <h3 className="text-lg font-extrabold leading-tight">
+            ✨ Kræfter <span className="text-sm font-bold text-muted-foreground">– ikke tårne, virker én gang</span>
+          </h3>
           <div className="grid grid-cols-2 gap-2">
             {POWERUP_TYPES.map((p) => {
               const def = BALANCE.powerUps[p];
@@ -242,6 +251,7 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
               );
             })}
           </div>
+          </section>
           <button
             className={btn}
             title="Koster liv, så du kan få færre stjerner."
@@ -272,8 +282,16 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
   );
 }
 
+/** Every problem shown this visit, so the same one is not asked again. */
+const shownProblems = new Set<string>();
+function freshProblem(grade: Grade, mathLevel: MathLevel, prev?: Problem): Problem {
+  const p = generateProblem(grade, mathLevel, Math.random, prev, shownProblems);
+  shownProblems.add(p.text);
+  return p;
+}
+
 function MathPanel({ game, hud, grade, mathLevel }: { game: Game; hud: HudState; grade: Grade; mathLevel: MathLevel }) {
-  const [problem, setProblem] = useState<Problem>(() => generateProblem(grade, mathLevel, Math.random));
+  const [problem, setProblem] = useState<Problem>(() => freshProblem(grade, mathLevel));
   const [input, setInput] = useState("");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const started = useRef(performance.now());
@@ -284,7 +302,7 @@ function MathPanel({ game, hud, grade, mathLevel }: { game: Game; hud: HudState;
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const next = (prev: Problem) => {
-    setProblem(generateProblem(grade, mathLevel, Math.random, prev));
+    setProblem(freshProblem(grade, mathLevel, prev));
     setInput("");
     started.current = performance.now();
   };

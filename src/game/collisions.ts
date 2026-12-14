@@ -60,6 +60,11 @@ export function updateProjectiles(w: World, dt: number): void {
     p.done = true;
     if (p.splash > 0) {
       splashDamage(w, p.tx, p.ty, p.splash, p.damage, p.damageKind, p.hitsAir);
+      if (p.kind === "bolt") {
+        ring(w, p.tx, p.ty, p.splash, "#c4a5ff", 0.3);
+        burst(w, p.tx, p.ty, "#e9d5ff", 10, 110, 3);
+        continue;
+      }
       const big = p.kind === "meteor";
       ring(w, p.tx, p.ty, p.splash, big ? "#ff7a1a" : "#ffb347", big ? 0.55 : 0.35);
       burst(w, p.tx, p.ty, big ? "#ff5a1f" : "#ffcc66", big ? 34 : 14, big ? 190 : 120, big ? 5 : 3.5);

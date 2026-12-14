@@ -207,6 +207,34 @@ describe("mathGenerator", () => {
   });
 });
 
+describe("no decimals with division, no repeats", () => {
+  it("a problem with a division sign never has a decimal number", () => {
+    for (const grade of GRADES) {
+      for (const level of LEVELS) {
+        for (const p of sample(grade, level, 11, 800)) {
+          if (p.text.includes(":") && !p.text.includes(" : x")) {
+            expect(p.text, p.text).not.toMatch(/\d,\d/);
+            expect(p.answerText, p.text).not.toMatch(/,/);
+          }
+        }
+      }
+    }
+  });
+
+  it("does not show a problem that was already shown", () => {
+    for (const grade of GRADES) {
+      const rng = mulberry32(3);
+      const seen = new Set<string>();
+      let prev: Problem | undefined;
+      for (let i = 0; i < 60; i++) {
+        prev = generateProblem(grade, "normal", rng, prev, seen);
+        expect(seen.has(prev.text), prev.text).toBe(false);
+        seen.add(prev.text);
+      }
+    }
+  });
+});
+
 describe("head-maths sizes", () => {
   it("no problem uses a number of 1000 or more, and plain + and - stay within 50", () => {
     for (const grade of ["4-6", "7-9"] as const) {

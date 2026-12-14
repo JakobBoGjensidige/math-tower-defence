@@ -2,7 +2,7 @@ export interface Vec {
   x: number;
   y: number;
 }
-export type TowerType = "archer" | "cannon" | "mage" | "frost";
+export type TowerType = "archer" | "cannon" | "mage" | "frost" | "crossbow" | "storm";
 export type EnemyType = "goblin" | "wolf" | "orc" | "knight" | "flyer" | "boss";
 export type PowerUpType = "meteor" | "freeze" | "reinforce" | "gold";
 export type BuffId = "towerStart" | "startCoins" | "extraLives" | "mathBonus";
@@ -25,7 +25,7 @@ export type Sfx =
   | "unlock"
   | "freeze";
 
-export const TOWER_TYPES: readonly TowerType[] = ["archer", "cannon", "mage", "frost"];
+export const TOWER_TYPES: readonly TowerType[] = ["archer", "cannon", "mage", "frost", "crossbow", "storm"];
 export const ENEMY_TYPES: readonly EnemyType[] = [
   "goblin",
   "wolf",

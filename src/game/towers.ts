@@ -64,7 +64,8 @@ export function updateTowers(w: World, dt: number): void {
     t.cooldown = 1 / stats.rate;
     t.recoil = 1;
     const cannon = t.type === "cannon";
-    const kind = cannon ? "ball" : t.type === "mage" ? "bolt" : "arrow";
+    const magic = t.type === "mage" || t.type === "storm";
+    const kind = cannon ? "ball" : magic ? "bolt" : "arrow";
     w.projectiles.push({
       kind,
       x: t.x,
@@ -80,7 +81,7 @@ export function updateTowers(w: World, dt: number): void {
       total: Math.max(1, Math.hypot(target.x - t.x, ty - (t.y - 22))),
       done: false,
     });
-    w.sfx(cannon ? "cannon" : t.type === "mage" ? "magic" : "arrow");
+    w.sfx(cannon ? "cannon" : magic ? "magic" : "arrow");
   }
 }
 
