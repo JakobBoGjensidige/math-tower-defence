@@ -147,17 +147,6 @@ describe("diamonds and buffs", () => {
   });
 });
 
-describe("overall difficulty", () => {
-  it("enemies have half their normal health", () => {
-    expect(BALANCE.enemyHpScale).toBe(0.5);
-    const game = newGame();
-    game.callNextWave();
-    run(game, 3);
-    const e = game.enemies[0]!;
-    expect(e.maxHp).toBeCloseTo(BALANCE.enemies[e.type].hp * level1.hpMult * 0.5, 5);
-  });
-});
-
 describe("trading lives for coins", () => {
   it("5 lives buy 200 coins, and the last 5 lives cannot be sold", () => {
     const game = newGame();

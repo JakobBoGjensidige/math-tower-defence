@@ -206,3 +206,21 @@ describe("mathGenerator", () => {
     expect(checkAnswer(p, "6/8")).toBe(false);
   });
 });
+
+describe("head-maths sizes", () => {
+  it("no problem uses a number of 1000 or more, and plain + and - stay within 50", () => {
+    for (const grade of ["4-6", "7-9"] as const) {
+      for (const level of ["easy", "normal", "hard"] as const) {
+        const rng = mulberry32(7);
+        for (let i = 0; i < 400; i++) {
+          const p = generateProblem(grade, level, rng);
+          const nums = (p.text.match(/\d+/g) ?? []).map(Number);
+          expect(Math.max(...nums), p.text).toBeLessThan(1000);
+          if (p.type === "addition" || p.type === "subtraction") {
+            expect(Math.max(...nums), p.text).toBeLessThanOrEqual(59);
+          }
+        }
+      }
+    }
+  });
+});

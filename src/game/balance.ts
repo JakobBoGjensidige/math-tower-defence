@@ -54,8 +54,6 @@ export interface PowerUpStats {
 }
 
 export const BALANCE = {
-  /** Overall ease: every enemy gets this share of its normal health (0.5 = half as hard). */
-  enemyHpScale: 0.5,
   startLives: 20,
   /** Trade in the game screen: give up lives, get coins. Needs more lives than the price. */
   lifeTrade: { lives: 5, coins: 200 },

@@ -5,3 +5,4 @@ Done: diamonds for wins + buff shop in the menu, engine, maths, levels 1-10 + en
 Not in the MVP (by the user's choice): saving progress, level map with locks, settings screen. Levels 8-10 balance is untested by hand.
 
 Open (waits on the user): user says Git sync is connected to JakobBoGjensidige/math-tower-defence (private, agent cannot see it) but reports no code there; user to check the status card and branch in Project settings → Git.
+
