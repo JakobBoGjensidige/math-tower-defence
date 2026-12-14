@@ -242,6 +242,14 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
               );
             })}
           </div>
+          <button
+            className={btn}
+            title="Koster liv, så du kan få færre stjerner."
+            disabled={hud.lives <= BALANCE.lifeTrade.lives}
+            onClick={() => game.tradeLives()}
+          >
+            Byt {BALANCE.lifeTrade.lives} ❤️ for {BALANCE.lifeTrade.coins} 🪙
+          </button>
           <button className={btn} onClick={onMenu}>Til menuen</button>
         </aside>
       )}

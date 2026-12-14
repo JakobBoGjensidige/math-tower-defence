@@ -418,6 +418,18 @@ export class Game implements World {
     return true;
   }
 
+  /** Pays lives for coins. Never allowed to take the last life. */
+  tradeLives(): boolean {
+    const { lives, coins } = BALANCE.lifeTrade;
+    if (this.result || this.lives <= lives) return false;
+    this.lives -= lives;
+    this.coins += coins;
+    floatText(this, 480, 90, `-${lives} ❤  +${coins} mønter`, "#ffd84a", 20);
+    this.sfx("coin");
+    this.pushHud();
+    return true;
+  }
+
   sell(towerId: number): boolean {
     const tower = this.towers.find((t) => t.id === towerId);
     if (!tower || this.result) return false;

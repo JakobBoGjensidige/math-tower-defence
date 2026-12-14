@@ -157,3 +157,18 @@ describe("overall difficulty", () => {
     expect(e.maxHp).toBeCloseTo(BALANCE.enemies[e.type].hp * level1.hpMult * 0.5, 5);
   });
 });
+
+describe("trading lives for coins", () => {
+  it("5 lives buy 200 coins, and the last 5 lives cannot be sold", () => {
+    const game = newGame();
+    const coins = game.coins;
+    expect(game.tradeLives()).toBe(true);
+    expect(game.lives).toBe(15);
+    expect(game.coins).toBe(coins + 200);
+    game.tradeLives();
+    game.tradeLives();
+    expect(game.lives).toBe(5);
+    expect(game.tradeLives()).toBe(false);
+    expect(game.lives).toBe(5);
+  });
+});
