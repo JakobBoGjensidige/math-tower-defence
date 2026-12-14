@@ -1,0 +1,199 @@
+import type { DamageKind, EnemyType, PowerUpType, TowerType } from "./types";
+
+/**
+ * Every tunable number in the game lives here.
+ * Distances are in field units (the field is 960 x 600), times in seconds.
+ */
+export const FIELD = { w: 960, h: 600 } as const;
+
+export interface TowerLevelStats {
+  /** Price to build (level 1) or to upgrade to this level. */
+  cost: number;
+  damage: number;
+  /** Shots per second. */
+  rate: number;
+  range: number;
+  /** Radius of area damage. */
+  splash?: number;
+  /** Share of speed removed (0.4 = 40 % slower). */
+  slow?: number;
+  slowTime?: number;
+}
+
+export interface TowerStats {
+  name: string;
+  hint: string;
+  icon: string;
+  damageKind: DamageKind;
+  hitsAir: boolean;
+  levels: readonly [TowerLevelStats, TowerLevelStats, TowerLevelStats];
+}
+
+export interface EnemyStats {
+  name: string;
+  hp: number;
+  speed: number;
+  /** Share of physical damage blocked. */
+  armor: number;
+  /** Lives lost when it reaches the exit. */
+  lives: number;
+  /** Coins for defeating it. Kept small: the maths is the real income. */
+  bounty: number;
+  radius: number;
+  flying: boolean;
+  spawn?: { type: EnemyType; count: number; every: number };
+}
+
+export interface PowerUpStats {
+  name: string;
+  hint: string;
+  icon: string;
+  cost: number;
+  cooldown: number;
+  needsTarget: boolean;
+}
+
+export const BALANCE = {
+  startLives: 20,
+  sellRefund: 0.6,
+  /** Seconds before the next wave starts by itself. */
+  betweenWaves: 25,
+  earlyCallBonusPerSecond: 1,
+  earlyCallBonusMax: 25,
+  /** Streak length -> coin multiplier, highest first. */
+  streak: [
+    { at: 10, multiplier: 2 },
+    { at: 5, multiplier: 1.5 },
+    { at: 3, multiplier: 1.25 },
+  ],
+  /** Lives left needed for 3 and 2 stars. */
+  stars: { three: 18, two: 10 },
+  riverSlow: 0.6,
+  bossSlowResist: 0.5,
+
+  towers: {
+    archer: {
+      name: "Bueskytte",
+      hint: "Hurtig og billig. Rammer også flyvere.",
+      icon: "🏹",
+      damageKind: "physical",
+      hitsAir: true,
+      levels: [
+        { cost: 70, damage: 9, rate: 1.7, range: 140 },
+        { cost: 60, damage: 15, rate: 2.0, range: 152 },
+        { cost: 110, damage: 24, rate: 2.4, range: 165 },
+      ],
+    },
+    cannon: {
+      name: "Kanon",
+      hint: "Langsom, men rammer mange på én gang.",
+      icon: "💣",
+      damageKind: "physical",
+      hitsAir: false,
+      levels: [
+        { cost: 110, damage: 24, rate: 0.55, range: 125, splash: 52 },
+        { cost: 100, damage: 40, rate: 0.62, range: 135, splash: 60 },
+        { cost: 160, damage: 64, rate: 0.7, range: 145, splash: 68 },
+      ],
+    },
+    mage: {
+      name: "Magiker",
+      hint: "Magi går lige igennem rustning. Rammer flyvere.",
+      icon: "🔮",
+      damageKind: "magic",
+      hitsAir: true,
+      levels: [
+        { cost: 120, damage: 22, rate: 0.9, range: 130 },
+        { cost: 110, damage: 36, rate: 1.0, range: 140 },
+        { cost: 170, damage: 56, rate: 1.1, range: 150 },
+      ],
+    },
+    frost: {
+      name: "Frosttårn",
+      hint: "Gør fjender på jorden langsomme.",
+      icon: "❄️",
+      damageKind: "magic",
+      hitsAir: false,
+      levels: [
+        { cost: 90, damage: 3, rate: 1.0, range: 115, slow: 0.35, slowTime: 1.5 },
+        { cost: 80, damage: 5, rate: 1.0, range: 125, slow: 0.45, slowTime: 1.8 },
+        { cost: 130, damage: 8, rate: 1.1, range: 135, slow: 0.55, slowTime: 2.2 },
+      ],
+    },
+  } satisfies Record<TowerType, TowerStats>,
+
+  enemies: {
+    goblin: { name: "Nisse", hp: 40, speed: 46, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
+    wolf: { name: "Ulv", hp: 28, speed: 88, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
+    orc: { name: "Ork", hp: 170, speed: 30, armor: 0, lives: 2, bounty: 3, radius: 15, flying: false },
+    knight: { name: "Ridder", hp: 110, speed: 36, armor: 0.6, lives: 2, bounty: 4, radius: 13, flying: false },
+    flyer: { name: "Flagermus", hp: 45, speed: 62, armor: 0, lives: 1, bounty: 2, radius: 12, flying: true },
+    boss: {
+      name: "Troldekonge",
+      hp: 2400,
+      speed: 17,
+      armor: 0.3,
+      lives: 10,
+      bounty: 40,
+      radius: 26,
+      flying: false,
+      spawn: { type: "goblin", count: 2, every: 6 },
+    },
+  } satisfies Record<EnemyType, EnemyStats>,
+
+  powerUps: {
+    meteor: { name: "Meteor", hint: "Tryk på banen for at ramme et område.", icon: "☄️", cost: 60, cooldown: 25, needsTarget: true },
+    freeze: { name: "Frys alle", hint: "Alle fjender står stille i 3 sekunder.", icon: "🧊", cost: 50, cooldown: 30, needsTarget: false },
+    reinforce: { name: "Forstærkning", hint: "Tryk på vejen: 2 soldater spærrer den.", icon: "🛡️", cost: 70, cooldown: 35, needsTarget: true },
+    gold: { name: "Guldfeber", hint: "+50 % mønter i 15 sekunder.", icon: "💰", cost: 40, cooldown: 45, needsTarget: false },
+  } satisfies Record<PowerUpType, PowerUpStats>,
+
+  meteor: { damage: 160, radius: 85 },
+  freezeTime: 3,
+  goldBoost: { multiplier: 1.5, time: 15 },
+  soldier: { hp: 130, dps: 9, time: 22, enemyDps: 14, bossDps: 70 },
+
+  projectileSpeed: { arrow: 520, ball: 300, bolt: 340, meteor: 760 },
+
+  adaptive: {
+    /** Largest change the helper may make in either direction. */
+    cap: 0.15,
+    /** How far the helper moves each time it looks (it looks every `every` seconds). */
+    step: 0.25,
+    every: 3,
+    answerWindow: 8,
+    leakWindow: 30,
+    strugglingAccuracy: 0.5,
+    strugglingLives: 3,
+    strugglingSolveTime: 30,
+    dominatingAccuracy: 0.9,
+    dominatingQuietTime: 60,
+    dominatingSolveTime: 12,
+  },
+
+  endless: {
+    startCoins: 220,
+    baseBudget: 60,
+    budgetPerWave: 28,
+    budgetCurve: 1.5,
+    hpPerWave: 0.1,
+    speedPerWave: 0.015,
+    maxSpeed: 1.4,
+    bossEvery: 10,
+    threat: { goblin: 8, wolf: 9, orc: 30, knight: 30, flyer: 14, boss: 400 } satisfies Record<EnemyType, number>,
+    unlockAt: { goblin: 1, wolf: 2, orc: 3, knight: 5, flyer: 6, boss: 10 } satisfies Record<EnemyType, number>,
+  },
+} as const;
+
+export function towerStats(type: TowerType): TowerStats {
+  return BALANCE.towers[type];
+}
+
+export function towerLevelStats(type: TowerType, level: number): TowerLevelStats {
+  const levels = towerStats(type).levels;
+  return levels[Math.max(0, Math.min(2, level)) as 0 | 1 | 2];
+}
+
+export function enemyStats(type: EnemyType): EnemyStats {
+  return BALANCE.enemies[type];
+}

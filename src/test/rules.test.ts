@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+
+import { AdaptiveTracker, assess, modsForLevel } from "@/game/adaptive";
+import { BALANCE } from "@/game/balance";
+import { starsForLives, streakMultiplier } from "@/game/economy";
+import { Game } from "@/game/engine";
+import { LEVELS } from "@/game/levels";
+import { mulberry32 } from "@/game/rng";
+
+const level1 = LEVELS[0]!;
+const newGame = (): Game => new Game({ level: level1, adaptiveEnabled: false, tutorial: false, rng: mulberry32(1) });
+const run = (game: Game, seconds: number): void => {
+  for (let i = 0; i < seconds * 60 && !game.result; i++) game.step(1 / 60);
+};
+
+describe("coin economy", () => {
+  it("3, 5 and 10 correct answers in a row give multipliers", () => {
+    expect(streakMultiplier(0)).toBe(1);
+    expect(streakMultiplier(2)).toBe(1);
+    expect(streakMultiplier(3)).toBeGreaterThan(1);
+    expect(streakMultiplier(5)).toBeGreaterThan(streakMultiplier(3));
+    expect(streakMultiplier(10)).toBeGreaterThan(streakMultiplier(5));
+  });
+
+  it("a correct answer pays coins, a wrong one pays nothing and resets the streak", () => {
+    const game = newGame();
+    const start = game.coins;
+    expect(game.answerMath(true, 10, 3)).toBe(10);
+    expect(game.answerMath(true, 10, 3)).toBe(10);
+    expect(game.answerMath(true, 10, 3)).toBe(Math.round(10 * streakMultiplier(3)));
+    expect(game.coins).toBe(start + 20 + Math.round(10 * streakMultiplier(3)));
+    expect(game.answerMath(false, 10, 3)).toBe(0);
+    expect(game.streak).toBe(0);
+    expect(game.answerMath(true, 10, 3)).toBe(10);
+  });
+
+  it("the game starts with 20 lives and stars follow lives left", () => {
+    expect(newGame().lives).toBe(20);
+    expect(starsForLives(false, 20)).toBe(0);
+    expect(starsForLives(true, 20)).toBe(3);
+    expect(starsForLives(true, 12)).toBe(2);
+    expect(starsForLives(true, 1)).toBe(1);
+  });
+
+  it("building costs coins and selling gives part of them back", () => {
+    const game = newGame();
+    const start = game.coins;
+    expect(game.build(0, "archer")).toBe(true);
+    expect(game.coins).toBe(start - BALANCE.towers.archer.levels[0].cost);
+    expect(game.build(0, "cannon")).toBe(false);
+    const tower = game.towers[0]!;
+    expect(game.sell(tower.id)).toBe(true);
+    expect(game.coins).toBeLessThan(start);
+    expect(game.coins).toBeGreaterThan(start - BALANCE.towers.archer.levels[0].cost);
+  });
+});
+
+describe("level 1 plays out", () => {
+  it("is lost without towers", () => {
+    const game = newGame();
+    game.callNextWave();
+    run(game, 600);
+    expect(game.result?.won).toBe(false);
+  });
+
+  it("is won comfortably with a few towers and steady maths", () => {
+    const game = newGame();
+    game.build(1, "archer");
+    game.build(2, "archer");
+    game.build(3, "cannon");
+    game.callNextWave();
+    for (let t = 0; t < 900 && !game.result; t += 8) {
+      game.answerMath(true, 8, 8);
+      for (const pad of game.pads) {
+        if (pad.towerId === null && !pad.locked) game.build(pad.id, pad.id % 2 === 0 ? "archer" : "cannon");
+      }
+      run(game, 8);
+    }
+    expect(game.result?.won).toBe(true);
+    expect(game.result?.stars).toBe(3);
+  });
+});
+
+describe("adaptive assist", () => {
+  it("never changes anything by more than 15 %", () => {
+    for (const level of [-5, -1, -0.5, 0, 0.5, 1, 5]) {
+      for (const value of Object.values(modsForLevel(level))) {
+        expect(value).toBeGreaterThanOrEqual(0.85 - 1e-9);
+        expect(value).toBeLessThanOrEqual(1.15 + 1e-9);
+      }
+    }
+  });
+
+  it("helps a struggling player and challenges a dominating one", () => {
+    const base = { answers: 6, accuracy: 0.7, avgSolveTime: 8, livesLostRecently: 0, secondsSinceLeak: 100 };
+    expect(assess(base)).toBe(0);
+    expect(assess({ ...base, accuracy: 0.4 })).toBe(-1);
+    expect(assess({ ...base, livesLostRecently: 4 })).toBe(-1);
+    expect(assess({ ...base, accuracy: 0.95 })).toBe(1);
+    expect(assess({ ...base, accuracy: 0.95, secondsSinceLeak: 5 })).toBe(0);
+
+    const help = modsForLevel(-1);
+    expect(help.enemySpeed).toBeLessThan(1);
+    expect(help.coinBonus).toBeGreaterThan(1);
+    const hard = modsForLevel(1);
+    expect(hard.enemyHp).toBeGreaterThan(1);
+    expect(hard.spawnRate).toBeGreaterThan(1);
+  });
+
+  it("moves gradually and returns to normal", () => {
+    const tracker = new AdaptiveTracker();
+    for (let i = 0; i < 6; i++) tracker.recordAnswer(false, 5);
+    const first = tracker.update(10);
+    expect(first.enemySpeed).toBeLessThan(1);
+    expect(first.enemySpeed).toBeGreaterThan(0.85);
+    for (let i = 0; i < 10; i++) tracker.update(10 + i);
+    expect(tracker.level).toBe(-1);
+    for (let i = 0; i < 8; i++) tracker.recordAnswer(i % 4 !== 0, 8);
+    for (let i = 0; i < 10; i++) tracker.update(200 + i);
+    expect(tracker.level).toBe(0);
+  });
+});
