@@ -1,7 +1,7 @@
 import { AdaptiveTracker, NEUTRAL_MODS, type AdaptiveMods } from "./adaptive";
 import { BALANCE, enemyStats, towerLevelStats } from "./balance";
 import { updateProjectiles } from "./collisions";
-import { diamondsForStars, starsForLives, streakMultiplier } from "./economy";
+import { diamondsForStars, mathCoins, starsForLives, streakMultiplier } from "./economy";
 import { burst, floatText, ring, updateParticles } from "./effects";
 import { spawnEnemy, updateEnemies, updateSoldiers } from "./enemies";
 import type { Enemy, PadState, Particle, Projectile, Soldier, Tower, World } from "./entities";
@@ -117,6 +117,8 @@ export class Game implements World {
   private queue: SpawnEvent[] = [];
   private waveClock = 0;
   private spawning = false;
+  /** Waves fully spawned whose clear bonus is not paid yet. */
+  private wavesOwed = 0;
   private countdown: number = BALANCE.firstWaveTimer;
   private ids = 1;
   private hudClock = 0;
@@ -211,6 +213,13 @@ export class Game implements World {
       this.mods = this.opts.adaptiveEnabled ? this.adaptive.update(this.time) : NEUTRAL_MODS;
     }
 
+    if (this.wavesOwed > 0 && !this.spawning && this.enemies.length === 0 && this.lives > 0) {
+      const coins = this.earn(BALANCE.waveBonus * this.wavesOwed);
+      this.wavesOwed = 0;
+      floatText(this, 480, 120, `Bølge klaret: +${coins}`, "#ffd84a", 20);
+      this.sfx("coin");
+    }
+
     if (this.lives <= 0) {
       this.finish(false);
     } else if (!this.level.endless && this.waveIndex >= 0 && !this.hasMoreWaves && !this.spawning && this.enemies.length === 0) {
@@ -230,6 +239,7 @@ export class Game implements World {
       }
       if (this.queue.length === 0) {
         this.spawning = false;
+        this.wavesOwed += 1;
         this.countdown = this.hasMoreWaves ? BALANCE.betweenWaves : Infinity;
       }
     } else if (this.hasMoreWaves) {
@@ -317,7 +327,7 @@ export class Game implements World {
     }
     this.stats.correct += 1;
     this.streak += 1;
-    const coins = this.earn(reward * streakMultiplier(this.streak) * this.mods.coinBonus * this.mathBonus);
+    const coins = this.earn(mathCoins(reward) * streakMultiplier(this.streak) * this.mods.coinBonus * this.mathBonus);
     if (this.tutorialStep === 0) this.tutorialStep = 1;
     this.sfx("coin");
     this.pushHud();

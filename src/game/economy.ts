@@ -8,6 +8,11 @@ export function streakMultiplier(streak: number): number {
   return 1;
 }
 
+/** Coins for a right answer, before streak and buffs, from the problem's reward points. */
+export function mathCoins(reward: number): number {
+  return BALANCE.mathReward.base + reward * BALANCE.mathReward.perPoint;
+}
+
 /** Stars for a finished level: 0 when lost, otherwise 1-3 by lives left. */
 export function starsForLives(won: boolean, livesLeft: number): number {
   if (!won) return 0;

@@ -26,7 +26,7 @@ export interface TowerStats {
   icon: string;
   damageKind: DamageKind;
   hitsAir: boolean;
-  levels: readonly [TowerLevelStats, TowerLevelStats, TowerLevelStats];
+  levels: readonly [TowerLevelStats, TowerLevelStats, TowerLevelStats, TowerLevelStats];
 }
 
 export interface EnemyStats {
@@ -37,7 +37,7 @@ export interface EnemyStats {
   armor: number;
   /** Lives lost when it reaches the exit. */
   lives: number;
-  /** Coins for defeating it. Kept small: the maths is the real income. */
+  /** Coins for defeating it. */
   bounty: number;
   radius: number;
   flying: boolean;
@@ -64,6 +64,10 @@ export const BALANCE = {
   firstWaveTimer: 50,
   earlyCallBonusPerSecond: 1,
   earlyCallBonusMax: 25,
+  /** Coins paid each time a wave has been fully defeated. */
+  waveBonus: 60,
+  /** Coins for a right answer = base + perPoint x the problem's reward points (5-20). */
+  mathReward: { base: 10, perPoint: 1.25 },
   /** Streak length -> coin multiplier, highest first. */
   streak: [
     { at: 10, multiplier: 2 },
@@ -86,6 +90,7 @@ export const BALANCE = {
         { cost: 70, damage: 9, rate: 1.7, range: 140 },
         { cost: 60, damage: 15, rate: 2.0, range: 152 },
         { cost: 110, damage: 24, rate: 2.4, range: 165 },
+        { cost: 180, damage: 38, rate: 2.8, range: 180 },
       ],
     },
     cannon: {
@@ -98,6 +103,7 @@ export const BALANCE = {
         { cost: 110, damage: 24, rate: 0.55, range: 125, splash: 52 },
         { cost: 100, damage: 40, rate: 0.62, range: 135, splash: 60 },
         { cost: 160, damage: 64, rate: 0.7, range: 145, splash: 68 },
+        { cost: 260, damage: 100, rate: 0.8, range: 155, splash: 78 },
       ],
     },
     mage: {
@@ -110,6 +116,7 @@ export const BALANCE = {
         { cost: 110, damage: 42, rate: 0.9, range: 130 },
         { cost: 110, damage: 80, rate: 1.0, range: 140 },
         { cost: 170, damage: 140, rate: 1.1, range: 150 },
+        { cost: 280, damage: 220, rate: 1.2, range: 160 },
       ],
     },
     frost: {
@@ -122,6 +129,7 @@ export const BALANCE = {
         { cost: 90, damage: 3, rate: 1.0, range: 115, slow: 0.35, slowTime: 1.5 },
         { cost: 80, damage: 5, rate: 1.0, range: 125, slow: 0.45, slowTime: 1.8 },
         { cost: 130, damage: 8, rate: 1.1, range: 135, slow: 0.55, slowTime: 2.2 },
+        { cost: 200, damage: 12, rate: 1.2, range: 145, slow: 0.65, slowTime: 2.6 },
       ],
     },
     crossbow: {
@@ -134,6 +142,7 @@ export const BALANCE = {
         { cost: 130, damage: 55, rate: 0.45, range: 210 },
         { cost: 120, damage: 90, rate: 0.5, range: 225 },
         { cost: 180, damage: 140, rate: 0.55, range: 240 },
+        { cost: 290, damage: 220, rate: 0.6, range: 255 },
       ],
     },
     storm: {
@@ -146,23 +155,24 @@ export const BALANCE = {
         { cost: 150, damage: 16, rate: 0.8, range: 120, splash: 45 },
         { cost: 130, damage: 26, rate: 0.9, range: 130, splash: 50 },
         { cost: 200, damage: 40, rate: 1.0, range: 140, splash: 56 },
+        { cost: 320, damage: 62, rate: 1.1, range: 150, splash: 64 },
       ],
     },
   } satisfies Record<TowerType, TowerStats>,
 
   enemies: {
-    goblin: { name: "Nisse", hp: 40, speed: 46, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
-    wolf: { name: "Ulv", hp: 28, speed: 88, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
-    orc: { name: "Ork", hp: 170, speed: 30, armor: 0, lives: 2, bounty: 3, radius: 15, flying: false },
-    knight: { name: "Ridder", hp: 110, speed: 36, armor: 0.6, lives: 2, bounty: 4, radius: 13, flying: false },
-    flyer: { name: "Flagermus", hp: 45, speed: 62, armor: 0, lives: 1, bounty: 2, radius: 12, flying: true },
+    goblin: { name: "Nisse", hp: 40, speed: 46, armor: 0, lives: 1, bounty: 4, radius: 11, flying: false },
+    wolf: { name: "Ulv", hp: 28, speed: 88, armor: 0, lives: 1, bounty: 4, radius: 11, flying: false },
+    orc: { name: "Ork", hp: 170, speed: 30, armor: 0, lives: 2, bounty: 12, radius: 15, flying: false },
+    knight: { name: "Ridder", hp: 110, speed: 36, armor: 0.6, lives: 2, bounty: 14, radius: 13, flying: false },
+    flyer: { name: "Flagermus", hp: 45, speed: 62, armor: 0, lives: 1, bounty: 6, radius: 12, flying: true },
     boss: {
       name: "Troldekonge",
       hp: 2400,
       speed: 17,
       armor: 0.3,
       lives: 10,
-      bounty: 40,
+      bounty: 120,
       radius: 26,
       flying: false,
       spawn: { type: "goblin", count: 2, every: 6 },
@@ -171,7 +181,7 @@ export const BALANCE = {
 
   powerUps: {
     meteor: { name: "Meteor", hint: "Tryk på banen for at ramme et område.", icon: "☄️", cost: 60, cooldown: 25, needsTarget: true },
-    freeze: { name: "Frys alle", hint: "Alle fjender står stille i 3 sekunder.", icon: "🧊", cost: 50, cooldown: 30, needsTarget: false },
+    freeze: { name: "Frys alle", hint: "Alle fjender står stille i 5 sekunder.", icon: "🧊", cost: 25, cooldown: 30, needsTarget: false },
     reinforce: { name: "Forstærkning", hint: "Tryk på vejen: 2 soldater spærrer den.", icon: "🛡️", cost: 70, cooldown: 35, needsTarget: true },
     gold: { name: "Guldfeber", hint: "+50 % mønter i 15 sekunder.", icon: "💰", cost: 40, cooldown: 45, needsTarget: false },
   } satisfies Record<PowerUpType, PowerUpStats>,
@@ -187,7 +197,7 @@ export const BALANCE = {
   } satisfies Record<BuffId, { name: string; hint: string; icon: string; cost: number; [extra: string]: string | number }>,
 
   meteor: { damage: 160, radius: 85 },
-  freezeTime: 3,
+  freezeTime: 5,
   goldBoost: { multiplier: 1.5, time: 15 },
   soldier: { hp: 130, dps: 9, time: 22, enemyDps: 14, bossDps: 70 },
 
@@ -210,7 +220,7 @@ export const BALANCE = {
   },
 
   endless: {
-    startCoins: 220,
+    startCoins: 250,
     baseBudget: 60,
     budgetPerWave: 28,
     budgetCurve: 1.5,
@@ -223,13 +233,16 @@ export const BALANCE = {
   },
 } as const;
 
+/** Highest tower level index (0 = level 1, so 3 = level 4). */
+export const MAX_TOWER_LEVEL = 3;
+
 export function towerStats(type: TowerType): TowerStats {
   return BALANCE.towers[type];
 }
 
 export function towerLevelStats(type: TowerType, level: number): TowerLevelStats {
   const levels = towerStats(type).levels;
-  return levels[Math.max(0, Math.min(2, level)) as 0 | 1 | 2];
+  return levels[Math.max(0, Math.min(MAX_TOWER_LEVEL, level)) as 0 | 1 | 2 | 3];
 }
 
 export function enemyStats(type: EnemyType): EnemyStats {

@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { AdaptiveTracker, assess, modsForLevel } from "@/game/adaptive";
 import { BALANCE } from "@/game/balance";
-import { diamondsForStars, starsForLives, streakMultiplier } from "@/game/economy";
+import { diamondsForStars, mathCoins, starsForLives, streakMultiplier } from "@/game/economy";
 import { Game } from "@/game/engine";
 import { LEVELS } from "@/game/levels";
 import { mulberry32 } from "@/game/rng";
+import { upgradeCost } from "@/game/towers";
 
 const level1 = LEVELS[0]!;
 const newGame = (): Game => new Game({ level: level1, adaptiveEnabled: false, tutorial: false, rng: mulberry32(1) });
@@ -25,13 +26,14 @@ describe("coin economy", () => {
   it("a correct answer pays coins, a wrong one pays nothing and resets the streak", () => {
     const game = newGame();
     const start = game.coins;
-    expect(game.answerMath(true, 10, 3)).toBe(10);
-    expect(game.answerMath(true, 10, 3)).toBe(10);
-    expect(game.answerMath(true, 10, 3)).toBe(Math.round(10 * streakMultiplier(3)));
-    expect(game.coins).toBe(start + 20 + Math.round(10 * streakMultiplier(3)));
+    // 10 reward points pay 10 + 10 x 1.25 = 22.5 coins, rounded to 23
+    expect(game.answerMath(true, 10, 3)).toBe(23);
+    expect(game.answerMath(true, 10, 3)).toBe(23);
+    expect(game.answerMath(true, 10, 3)).toBe(Math.round(22.5 * streakMultiplier(3)));
+    expect(game.coins).toBe(start + 46 + Math.round(22.5 * streakMultiplier(3)));
     expect(game.answerMath(false, 10, 3)).toBe(0);
     expect(game.streak).toBe(0);
-    expect(game.answerMath(true, 10, 3)).toBe(10);
+    expect(game.answerMath(true, 10, 3)).toBe(23);
   });
 
   it("the game starts with 20 lives and stars follow lives left", () => {
@@ -143,7 +145,7 @@ describe("diamonds and buffs", () => {
     const buffed = new Game({ level: level1, adaptiveEnabled: false, tutorial: false, buffs: ["startCoins", "extraLives", "mathBonus"] });
     expect(buffed.coins).toBe(level1.startCoins + 50);
     expect(buffed.lives).toBe(BALANCE.startLives + 5);
-    expect(buffed.answerMath(true, 10, 3)).toBe(12);
+    expect(buffed.answerMath(true, 10, 3)).toBe(27);
   });
 });
 
@@ -179,9 +181,9 @@ describe("extra towers", () => {
 });
 
 describe("mage strength and tower upgrades", () => {
-  it("the mage costs 110 coins and deals 42, 80 and 140 damage by level", () => {
-    expect(BALANCE.towers.mage.levels.map((level) => level.cost)).toEqual([110, 110, 170]);
-    expect(BALANCE.towers.mage.levels.map((level) => level.damage)).toEqual([42, 80, 140]);
+  it("the mage costs 110 coins and deals 42, 80, 140 and 220 damage by level", () => {
+    expect(BALANCE.towers.mage.levels.map((level) => level.cost)).toEqual([110, 110, 170, 280]);
+    expect(BALANCE.towers.mage.levels.map((level) => level.damage)).toEqual([42, 80, 140, 220]);
   });
 
   it("upgrading a mage spends the listed price and raises its damage from 42 to 80", () => {
@@ -208,5 +210,46 @@ describe("trading lives for coins", () => {
     expect(game.lives).toBe(5);
     expect(game.tradeLives()).toBe(false);
     expect(game.lives).toBe(5);
+  });
+});
+
+describe("income and level 4", () => {
+  it("a right answer pays 15-35 coins before streaks", () => {
+    expect(mathCoins(5)).toBeGreaterThanOrEqual(15);
+    expect(mathCoins(20)).toBe(35);
+  });
+
+  it("every tower can be upgraded to level 4 and no further", () => {
+    for (const type of Object.keys(BALANCE.towers) as (keyof typeof BALANCE.towers)[]) {
+      const tower = { level: 0, type } as Parameters<typeof upgradeCost>[0];
+      for (let i = 0; i < 3; i++) {
+        expect(upgradeCost(tower)).not.toBeNull();
+        tower.level += 1;
+      }
+      expect(upgradeCost(tower)).toBeNull();
+      expect(BALANCE.towers[type].levels[3].damage).toBeGreaterThan(BALANCE.towers[type].levels[2].damage);
+    }
+  });
+
+  it("freeze costs 25 coins and lasts 5 seconds", () => {
+    expect(BALANCE.powerUps.freeze.cost).toBe(25);
+    expect(BALANCE.freezeTime).toBe(5);
+  });
+
+  it("clearing a wave pays the 60 coin wave bonus", () => {
+    expect(BALANCE.waveBonus).toBe(60);
+    const level = LEVELS[0]!;
+    const game = new Game({ level, adaptiveEnabled: false, tutorial: false });
+    game.callNextWave();
+    const afterCall = game.coins;
+    for (let i = 0; i < 400 && game.enemies.length === 0; i++) game.step(0.05);
+    // remove every enemy as it appears until the wave has been fully sent
+    for (let i = 0; i < 4000 && game.hud().wave === 1 && !game.hud().canCallWave; i++) {
+      game.enemies = [];
+      game.step(0.05);
+    }
+    game.enemies = [];
+    game.step(0.05);
+    expect(game.coins).toBe(afterCall + 60);
   });
 });

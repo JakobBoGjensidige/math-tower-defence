@@ -1,4 +1,4 @@
-import { BALANCE, towerLevelStats, towerStats } from "./balance";
+import { BALANCE, MAX_TOWER_LEVEL, towerLevelStats, towerStats } from "./balance";
 import { damageEnemy, FLY_HEIGHT, inRange } from "./collisions";
 import { ring } from "./effects";
 import type { Enemy, Tower, World } from "./entities";
@@ -86,7 +86,7 @@ export function updateTowers(w: World, dt: number): void {
 }
 
 export function upgradeCost(t: Tower): number | null {
-  return t.level >= 2 ? null : towerLevelStats(t.type, t.level + 1).cost;
+  return t.level >= MAX_TOWER_LEVEL ? null : towerLevelStats(t.type, t.level + 1).cost;
 }
 
 export function sellValue(t: Tower): number {

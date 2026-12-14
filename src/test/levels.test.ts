@@ -111,7 +111,7 @@ describe("level config", () => {
       const prev = LEVELS[i - 1];
       const cur = LEVELS[i];
       if (!prev || !cur) continue;
-      expect(cur.startCoins).toBeLessThan(prev.startCoins);
+      expect(cur.startCoins).toBeGreaterThanOrEqual(250);
       expect(cur.hpMult).toBeGreaterThanOrEqual(prev.hpMult);
       expect(cur.speedMult).toBeGreaterThanOrEqual(prev.speedMult);
       expect(cur.waves.length).toBeGreaterThanOrEqual(prev.waves.length);

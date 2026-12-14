@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { playSfx } from "@/game/audio";
-import { BALANCE, towerLevelStats } from "@/game/balance";
+import { BALANCE, MAX_TOWER_LEVEL, towerLevelStats } from "@/game/balance";
 import { Game, type HudState } from "@/game/engine";
 import { ENDLESS_LEVEL, getLevel, LEVELS, type LevelConfig } from "@/game/levels";
 import { runLoop } from "@/game/loop";
@@ -290,7 +290,7 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
 
 function TowerUpgradeStats({ type, level, fog }: { type: TowerType; level: number; fog: number }) {
   const current = towerLevelStats(type, level);
-  const next = level < 2 ? towerLevelStats(type, level + 1) : null;
+  const next = level < MAX_TOWER_LEVEL ? towerLevelStats(type, level + 1) : null;
   const format = (value: number) => String(Math.round(value * 10) / 10).replace(".", ",");
   const rows = [
     { label: "Skade", now: current.damage, after: next?.damage },
