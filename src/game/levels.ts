@@ -119,7 +119,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(150, 200), p(150, 400), lock(220, 300), p(380, 210), p(450, 380), p(520, 220), p(690, 390), p(800, 560)],
     startCoins: 190,
-    hpMult: 1.1,
+    hpMult: 1.05,
     speedMult: 1.0,
     mechanics: {},
     waves: [
@@ -143,7 +143,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(110, 210), p(290, 210), p(440, 210), lock(440, 360), p(620, 220), p(640, 390), p(850, 410)],
     startCoins: 180,
-    hpMult: 1.2,
+    hpMult: 1.1,
     speedMult: 1.03,
     mechanics: {},
     waves: [
@@ -168,7 +168,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(110, 190), p(300, 190), p(660, 190), p(850, 190), p(290, 370), lock(500, 370), p(700, 370)],
     startCoins: 170,
-    hpMult: 1.3,
+    hpMult: 1.15,
     speedMult: 1.05,
     mechanics: { wind: 1.25 },
     waves: [
@@ -193,7 +193,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(150, 280), p(330, 300), lock(480, 300), lock(480, 460), p(640, 280), p(800, 120)],
     startCoins: 160,
-    hpMult: 1.45,
+    hpMult: 1.2,
     speedMult: 1.08,
     mechanics: { fog: 0.85 },
     waves: [
@@ -220,7 +220,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(200, 210), p(450, 210), p(200, 390), p(450, 390), lock(630, 210), lock(630, 390), p(840, 220)],
     startCoins: 150,
-    hpMult: 1.6,
+    hpMult: 1.25,
     speedMult: 1.1,
     mechanics: { river: { points: [p(540, -20), p(540, 620)], width: 44 } },
     waves: [
@@ -246,7 +246,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(150, 390), p(330, 220), p(470, 220), p(400, 60), lock(400, 390), lock(650, 390), p(820, 390)],
     startCoins: 140,
-    hpMult: 1.75,
+    hpMult: 1.3,
     speedMult: 1.12,
     mechanics: {
       river: { points: [p(-20, 300), p(980, 300)], width: 46 },
@@ -278,7 +278,7 @@ export const LEVELS: LevelConfig[] = [
     ],
     pads: [p(220, 190), lock(390, 220), p(400, 390), lock(570, 390), p(570, 220), p(750, 410)],
     startCoins: 130,
-    hpMult: 1.9,
+    hpMult: 1.35,
     speedMult: 1.15,
     mechanics: { fog: 0.88, wind: 1.2 },
     waves: [

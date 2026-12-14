@@ -1,10 +1,5 @@
-# Roadmap – Math Tower Defence
+# Roadmap – Math Tower Defence (MVP)
 
-Done (engine only, no screens yet):
-- src/game: balance, mathGenerator (both grade bands), levels 1-10 + endless, pathing, waves, enemies (incl. flyer, boss), 4 towers, power-ups, adaptive assist, engine, loop, render (canvas art), audio
-- Vitest tests in src/test (maths, level validity, coin rules, adaptive)
+Done: engine, maths, levels 1-10 + endless, rough canvas art, one-page menu + game screen, result screen.
 
-Open:
-- Screens: start, klassetrin, baner, indstillinger, spil (canvas + maths panel + HUD + tower menu + power-ups + result), tutorial tips for level 1
-- Settings/progress store (zustand + localStorage), design tokens, fonts, page titles
-- Balance: levels 8-10 are too hard in simulation (hpMult 0.8,0.9,1.0,1.05,1.1,1.15,1.2,1.3,1.4,1.5 fixed levels 4-7; ease early waves of 8-10)
+Not in the MVP (by the user's choice): saving progress, level map with locks, settings screen, polished art. Levels 8-10 balance is untested by hand.
