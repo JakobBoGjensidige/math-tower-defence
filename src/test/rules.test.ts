@@ -178,6 +178,24 @@ describe("extra towers", () => {
   });
 });
 
+describe("mage strength and tower upgrades", () => {
+  it("the mage costs 110 coins and deals 42, 80 and 140 damage by level", () => {
+    expect(BALANCE.towers.mage.levels.map((level) => level.cost)).toEqual([110, 110, 170]);
+    expect(BALANCE.towers.mage.levels.map((level) => level.damage)).toEqual([42, 80, 140]);
+  });
+
+  it("upgrading a mage spends the listed price and raises its damage from 42 to 80", () => {
+    const game = newGame();
+    game.coins = 1000;
+    expect(game.build(0, "mage")).toBe(true);
+    const tower = game.towers[0]!;
+    expect(game.upgrade(tower.id)).toBe(true);
+    expect(tower.level).toBe(1);
+    expect(game.coins).toBe(1000 - 110 - 110);
+    expect(BALANCE.towers.mage.levels[tower.level]!.damage).toBe(80);
+  });
+});
+
 describe("trading lives for coins", () => {
   it("5 lives buy 200 coins, and the last 5 lives cannot be sold", () => {
     const game = newGame();

@@ -107,9 +107,9 @@ export const BALANCE = {
       damageKind: "magic",
       hitsAir: true,
       levels: [
-        { cost: 120, damage: 22, rate: 0.9, range: 130 },
-        { cost: 110, damage: 36, rate: 1.0, range: 140 },
-        { cost: 170, damage: 56, rate: 1.1, range: 150 },
+        { cost: 110, damage: 42, rate: 0.9, range: 130 },
+        { cost: 110, damage: 80, rate: 1.0, range: 140 },
+        { cost: 170, damage: 140, rate: 1.1, range: 150 },
       ],
     },
     frost: {

@@ -14,7 +14,7 @@ import {
   type Problem,
 } from "@/game/mathGenerator";
 import { Renderer } from "@/game/render";
-import { BUFF_IDS, POWERUP_TYPES, TOWER_TYPES, type BuffId } from "@/game/types";
+import { BUFF_IDS, POWERUP_TYPES, TOWER_TYPES, type BuffId, type TowerType } from "@/game/types";
 
 const btn = "g-btn";
 const btnOn = "g-btn g-btn-gold";
@@ -216,15 +216,21 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
             </div>
           )}
           {sel?.kind === "tower" && (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                className={btn}
-                disabled={sel.upgradeCost === null || hud.coins < sel.upgradeCost}
-                onClick={() => game.upgrade(sel.towerId)}
-              >
-                {sel.upgradeCost === null ? "Maks. niveau" : `Opgrader (${sel.upgradeCost})`}
-              </button>
-              <button className={btn} onClick={() => game.sell(sel.towerId)}>Sælg (+{sel.sellValue})</button>
+            <div className="flex flex-col gap-2">
+              <h4 className="text-center text-lg font-extrabold">
+                {BALANCE.towers[sel.type].icon} {BALANCE.towers[sel.type].name} · niveau {sel.level + 1}
+              </h4>
+              <TowerUpgradeStats type={sel.type} level={sel.level} fog={level.mechanics.fog ?? 1} />
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  className={btn}
+                  disabled={sel.upgradeCost === null || hud.coins < sel.upgradeCost}
+                  onClick={() => game.upgrade(sel.towerId)}
+                >
+                  {sel.upgradeCost === null ? "Maks. niveau" : `Opgrader (${sel.upgradeCost} 🪙)`}
+                </button>
+                <button className={btn} onClick={() => game.sell(sel.towerId)}>Sælg (+{sel.sellValue})</button>
+              </div>
             </div>
           )}
           {!sel && <p className="text-center text-sm font-bold text-muted-foreground">Tryk på en byggeplads eller et tårn på banen.</p>}
@@ -279,6 +285,36 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
         </div>
       )}
     </main>
+  );
+}
+
+function TowerUpgradeStats({ type, level, fog }: { type: TowerType; level: number; fog: number }) {
+  const current = towerLevelStats(type, level);
+  const next = level < 2 ? towerLevelStats(type, level + 1) : null;
+  const format = (value: number) => String(Math.round(value * 10) / 10).replace(".", ",");
+  const rows = [
+    { label: "Skade", now: current.damage, after: next?.damage },
+    { label: "Skud/sek.", now: current.rate, after: next?.rate },
+    { label: "Rækkevidde", now: Math.round(current.range * fog), after: next ? Math.round(next.range * fog) : undefined },
+  ];
+
+  return (
+    <div className="rounded-lg border border-border bg-background/40 p-2 text-sm font-bold" aria-label="Tårnets styrke">
+      {rows.map((row) => (
+        <div key={row.label} className="flex items-center justify-between gap-2 py-0.5">
+          <span>{row.label}</span>
+          <span>
+            {format(row.now)}
+            {row.after !== undefined && (
+              <>
+                {" → "}{format(row.after)}
+                <span className="ml-1 text-muted-foreground">(+{format(row.after - row.now)})</span>
+              </>
+            )}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 
