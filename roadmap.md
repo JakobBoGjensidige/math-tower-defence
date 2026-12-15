@@ -1,8 +1,8 @@
 # Roadmap – Math Tower Defence (MVP)
 
-Done: economy lift (wave bonus 60, 15-35 coins per answer, higher bounties, 250+ start coins), level 4 for all towers, extra pads on levels 6-10, freeze 25 coins / 5 s; stronger mage (110 coins; 42/80/140 damage) and current/next-level damage, shot speed and range shown when upgrading; 6 towers (crossbow + lightning added), tower and power-up buttons in separate labelled groups, no repeated problems, diamonds for wins + buff shop in the menu, engine, maths, levels 1-10 + endless, canvas art with a cartoon fantasy look (wood/parchment panels), one-page menu + game screen, result screen.
+Done: 5 levels (+ endless) each with bosses, ten boss figures, all ten in the level 5 finale; map picture on each level button; maths-only economy (100 start coins, no wave bonus, 1-3 coins per kill, 25-45 per answer, early-start bonus max 10), tuned with a bot simulation; helper span 30 %; level 4 for all towers, freeze 25 coins / 5 s, mage 42/80/140/180, upgrade stats shown; 6 towers, tower and power-up buttons in separate groups, no repeated problems, diamonds + buff shop, 50 s start timer, life trade, cartoon fantasy look, one-page menu + game screen, result screen.
 
-Not in the MVP (by the user's choice): saving progress, level map with locks, settings screen. Levels 8-10 balance is untested by hand.
+Not in the MVP (by the user's choice): saving progress, level map with locks, settings screen. Levels 3-5 are balanced by simulation only, not played by hand.
 
 Open (waits on the user): user says Git sync is connected to JakobBoGjensidige/math-tower-defence (private, agent cannot see it) but reports no code there; user to check the status card and branch in Project settings → Git.
 

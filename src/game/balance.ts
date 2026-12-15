@@ -63,11 +63,11 @@ export const BALANCE = {
   /** Seconds from the start of a level until the first wave starts by itself. */
   firstWaveTimer: 50,
   earlyCallBonusPerSecond: 1,
-  earlyCallBonusMax: 25,
-  /** Coins paid each time a wave has been fully defeated. */
-  waveBonus: 60,
+  earlyCallBonusMax: 10,
+  /** Coins paid each time a wave has been fully defeated. 0: coins come from the maths. */
+  waveBonus: 0,
   /** Coins for a right answer = base + perPoint x the problem's reward points (5-20). */
-  mathReward: { base: 10, perPoint: 1.25 },
+  mathReward: { base: 20, perPoint: 1.25 },
   /** Streak length -> coin multiplier, highest first. */
   streak: [
     { at: 10, multiplier: 2 },
@@ -116,7 +116,7 @@ export const BALANCE = {
         { cost: 110, damage: 42, rate: 0.9, range: 130 },
         { cost: 110, damage: 80, rate: 1.0, range: 140 },
         { cost: 170, damage: 140, rate: 1.1, range: 150 },
-        { cost: 280, damage: 220, rate: 1.2, range: 160 },
+        { cost: 280, damage: 180, rate: 1.2, range: 160 },
       ],
     },
     frost: {
@@ -154,29 +154,39 @@ export const BALANCE = {
       levels: [
         { cost: 150, damage: 16, rate: 0.8, range: 120, splash: 45 },
         { cost: 130, damage: 26, rate: 0.9, range: 130, splash: 50 },
-        { cost: 200, damage: 40, rate: 1.0, range: 140, splash: 56 },
-        { cost: 320, damage: 62, rate: 1.1, range: 150, splash: 64 },
+        { cost: 200, damage: 48, rate: 1.0, range: 140, splash: 60 },
+        { cost: 320, damage: 78, rate: 1.1, range: 150, splash: 70 },
       ],
     },
   } satisfies Record<TowerType, TowerStats>,
 
   enemies: {
-    goblin: { name: "Nisse", hp: 40, speed: 46, armor: 0, lives: 1, bounty: 4, radius: 11, flying: false },
-    wolf: { name: "Ulv", hp: 28, speed: 88, armor: 0, lives: 1, bounty: 4, radius: 11, flying: false },
-    orc: { name: "Ork", hp: 170, speed: 30, armor: 0, lives: 2, bounty: 12, radius: 15, flying: false },
-    knight: { name: "Ridder", hp: 110, speed: 36, armor: 0.6, lives: 2, bounty: 14, radius: 13, flying: false },
-    flyer: { name: "Flagermus", hp: 45, speed: 62, armor: 0, lives: 1, bounty: 6, radius: 12, flying: true },
+    goblin: { name: "Nisse", hp: 40, speed: 46, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
+    wolf: { name: "Ulv", hp: 28, speed: 88, armor: 0, lives: 1, bounty: 1, radius: 11, flying: false },
+    orc: { name: "Ork", hp: 170, speed: 30, armor: 0, lives: 2, bounty: 2, radius: 15, flying: false },
+    knight: { name: "Ridder", hp: 110, speed: 36, armor: 0.6, lives: 2, bounty: 3, radius: 13, flying: false },
+    flyer: { name: "Flagermus", hp: 45, speed: 62, armor: 0, lives: 1, bounty: 1, radius: 12, flying: true },
+    // Bosses (see BOSS_TYPES). Small bounties: coins come from the maths.
+    chief: { name: "Nissehøvdingen", hp: 300, speed: 28, armor: 0, lives: 4, bounty: 10, radius: 18, flying: false },
+    alpha: { name: "Alfa-Ulven", hp: 450, speed: 55, armor: 0, lives: 4, bounty: 10, radius: 18, flying: false },
+    warlord: { name: "Ork-Krigsherren", hp: 850, speed: 22, armor: 0.1, lives: 5, bounty: 15, radius: 21, flying: false },
+    blackknight: { name: "Den Sorte Ridder", hp: 750, speed: 24, armor: 0.65, lives: 5, bounty: 15, radius: 20, flying: false },
     boss: {
-      name: "Troldekonge",
-      hp: 2400,
+      name: "Troldekongen",
+      hp: 1600,
       speed: 17,
-      armor: 0.3,
-      lives: 10,
-      bounty: 120,
+      armor: 0.25,
+      lives: 8,
+      bounty: 20,
       radius: 26,
       flying: false,
       spawn: { type: "goblin", count: 2, every: 6 },
     },
+    harpy: { name: "Vind-Harpyen", hp: 900, speed: 42, armor: 0, lives: 5, bounty: 15, radius: 20, flying: true },
+    swampbeast: { name: "Mose-Uhyret", hp: 2200, speed: 18, armor: 0.2, lives: 8, bounty: 20, radius: 26, flying: false },
+    berserker: { name: "Bersærker-Tvillingen", hp: 1400, speed: 26, armor: 0.3, lives: 6, bounty: 15, radius: 22, flying: false },
+    golem: { name: "Sten-Golemen", hp: 3200, speed: 14, armor: 0.5, lives: 8, bounty: 25, radius: 27, flying: false },
+    dragon: { name: "Dragefyrsten", hp: 2800, speed: 30, armor: 0.2, lives: 10, bounty: 40, radius: 28, flying: true },
   } satisfies Record<EnemyType, EnemyStats>,
 
   powerUps: {
@@ -205,7 +215,7 @@ export const BALANCE = {
 
   adaptive: {
     /** Largest change the helper may make in either direction. */
-    cap: 0.15,
+    cap: 0.3,
     /** How far the helper moves each time it looks (it looks every `every` seconds). */
     step: 0.25,
     every: 3,
@@ -215,12 +225,12 @@ export const BALANCE = {
     strugglingLives: 3,
     strugglingSolveTime: 30,
     dominatingAccuracy: 0.9,
-    dominatingQuietTime: 60,
+    dominatingQuietTime: 30,
     dominatingSolveTime: 12,
   },
 
   endless: {
-    startCoins: 250,
+    startCoins: 100,
     baseBudget: 60,
     budgetPerWave: 28,
     budgetCurve: 1.5,
@@ -228,8 +238,16 @@ export const BALANCE = {
     speedPerWave: 0.015,
     maxSpeed: 1.4,
     bossEvery: 10,
-    threat: { goblin: 8, wolf: 9, orc: 30, knight: 30, flyer: 14, boss: 400 } satisfies Record<EnemyType, number>,
-    unlockAt: { goblin: 1, wolf: 2, orc: 3, knight: 5, flyer: 6, boss: 10 } satisfies Record<EnemyType, number>,
+    threat: {
+      goblin: 8, wolf: 9, orc: 30, knight: 30, flyer: 14,
+      chief: 60, alpha: 90, warlord: 150, blackknight: 180, boss: 300,
+      harpy: 200, swampbeast: 380, berserker: 280, golem: 600, dragon: 600,
+    } satisfies Record<EnemyType, number>,
+    unlockAt: {
+      goblin: 1, wolf: 2, orc: 3, knight: 5, flyer: 6,
+      chief: 10, alpha: 10, warlord: 10, blackknight: 10, boss: 10,
+      harpy: 10, swampbeast: 10, berserker: 10, golem: 10, dragon: 10,
+    } satisfies Record<EnemyType, number>,
   },
 } as const;
 

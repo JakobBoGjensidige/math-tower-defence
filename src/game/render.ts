@@ -1,11 +1,11 @@
-import { FIELD } from "./balance";
+import { enemyStats, FIELD } from "./balance";
 import { FLY_HEIGHT } from "./collisions";
 import type { Game } from "./engine";
 import type { Enemy, Soldier, Tower } from "./entities";
 import type { Theme } from "./levels";
 import { distToPolyline } from "./pathing";
 import { mulberry32 } from "./rng";
-import type { Vec } from "./types";
+import { isBoss, type Vec } from "./types";
 
 type Ctx = CanvasRenderingContext2D;
 const FONT = '"Baloo 2", "Nunito", system-ui, sans-serif';
@@ -551,9 +551,72 @@ function drawSoldier(c: Ctx, s: Soldier): void {
   if (s.hp < s.maxHp) bar(c, s.x, s.y - 22, 20, s.hp / s.maxHp, "#60a5fa");
 }
 
+function crown(c: Ctx, r: number): void {
+  poly(c, [-r * 0.5, -r + 2, -r * 0.5, -r - 11, -r * 0.25, -r - 4, 0, -r - 13, r * 0.25, -r - 4, r * 0.5, -r - 11, r * 0.5, -r + 2], "#ffd84a", "#8a6200");
+}
+
+function drawGoblin(c: Ctx, r: number, skin: string, dark: string): void {
+  poly(c, [-r, -4, -r - 7, -11, -r + 4, -9], skin, dark);
+  poly(c, [r, -4, r + 7, -11, r - 4, -9], skin, dark);
+  circle(c, 0, 0, r - 1, skin, dark);
+  eyes(c, 1, -2, r * 0.36, r * 0.24);
+  c.strokeStyle = dark;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.arc(1, r * 0.2, r * 0.36, 0.2, Math.PI - 0.2);
+  c.stroke();
+}
+
+/** Drawn for a radius of 11; scale the context for bigger wolves. */
+function drawWolf(c: Ctx, bob: number, body: string, head: string, dark: string, eye: string): void {
+  c.strokeStyle = dark;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(-11, -2);
+  c.lineTo(-18, -8 + bob);
+  c.stroke();
+  ellipse(c, -2, 1, 13, 7.5, body);
+  circle(c, 10, -4, 7, head, dark);
+  poly(c, [6, -9, 8, -17, 11, -9], dark);
+  poly(c, [11, -9, 14, -16, 15, -8], dark);
+  circle(c, 12, -5, 1.6, eye);
+  circle(c, 17, -2, 1.5, "#222222");
+}
+
+function drawOrc(c: Ctx, r: number, skin: string, dark: string, eye = "#ffe9a8"): void {
+  circle(c, 0, 0, r, skin, dark);
+  ellipse(c, -r + 3, -2, r * 0.4, r * 0.27, "#8b5e34");
+  ellipse(c, r - 3, -2, r * 0.4, r * 0.27, "#8b5e34");
+  eyes(c, 1, -r * 0.27, r * 0.33, r * 0.2, eye);
+  poly(c, [-r * 0.33, r * 0.27, -r * 0.2, r * 0.67, -r * 0.07, r * 0.27], "#ffffff");
+  poly(c, [r * 0.2, r * 0.27, r * 0.33, r * 0.67, r * 0.47, r * 0.27], "#ffffff");
+}
+
+function drawKnight(c: Ctx, r: number, metal: string, dark: string, plume: string, shield: string, visor: string): void {
+  circle(c, 0, 0, r, metal, dark);
+  c.fillStyle = visor;
+  c.fillRect(-2, -r * 0.4, r, r * 0.27);
+  poly(c, [-2, -r, 2, -r - r * 0.7, 6, -r], plume);
+  poly(c, [r - 4, -2, r + 5, -2, r + 5, 7, r, 11, r - 4, 7], shield, dark);
+}
+
+/** Drawn for a radius of 12; scale the context for bigger flyers. */
+function drawBat(c: Ctx, flap: number, wing: string, body: string, dark: string, eye: string): void {
+  poly(c, [-3, 0, -20, -10 * flap - 6, -14, 6], wing, dark);
+  poly(c, [3, 0, 20, -10 * flap - 6, 14, 6], wing, dark);
+  circle(c, 0, 0, 8, body, dark);
+  poly(c, [-6, -6, -4, -13, -1, -7], dark);
+  poly(c, [1, -7, 4, -13, 6, -6], dark);
+  eyes(c, 0.5, -1, 3, 2, eye);
+}
+
+const FOUR_LEGGED: readonly Enemy["type"][] = ["wolf", "alpha"];
+const NO_SHINE: readonly Enemy["type"][] = ["wolf", "alpha", "flyer", "harpy", "dragon", "golem"];
+
 function drawEnemy(c: Ctx, e: Enemy, frozen: boolean): void {
   const lift = e.flying ? FLY_HEIGHT : 0;
   const bob = e.blocked || frozen ? 0 : Math.sin(e.phase * 10) * 1.5;
+  const boss = isBoss(e.type);
   ellipse(c, e.x, e.y + e.radius * 0.7, e.radius * 0.9, e.radius * 0.4, "rgba(0,0,0,0.25)");
   c.save();
   c.translate(e.x, e.y - lift + bob);
@@ -561,78 +624,160 @@ function drawEnemy(c: Ctx, e: Enemy, frozen: boolean): void {
   const r = e.radius;
   if (!e.flying) {
     const step = e.blocked || frozen ? 0 : Math.sin(e.phase * 10) * 3;
-    const fx = e.type === "wolf" ? 7 : r * 0.42;
-    const fy = e.type === "wolf" ? 8 : r - 1;
+    const four = FOUR_LEGGED.includes(e.type);
+    const fx = four ? r * 0.64 : r * 0.42;
+    const fy = four ? r * 0.73 : r - 1;
     ellipse(c, -fx + step, fy, r * 0.32, 3, "#3a2a1c");
     ellipse(c, fx - step, fy, r * 0.32, 3, "#3a2a1c");
   }
+  const flap = frozen ? 0.2 : Math.sin(e.phase * 14) * 0.7;
   switch (e.type) {
     case "goblin":
-      poly(c, [-r, -4, -r - 7, -11, -r + 4, -9], "#6cc24a", "#3c7d27");
-      poly(c, [r, -4, r + 7, -11, r - 4, -9], "#6cc24a", "#3c7d27");
-      circle(c, 0, 0, r - 1, "#7fd35a", "#3c7d27");
-      eyes(c, 1, -2, 4, 2.6);
-      c.strokeStyle = "#2f5f1e";
-      c.lineWidth = 1.5;
+      drawGoblin(c, r, "#7fd35a", "#3c7d27");
+      break;
+    case "chief":
+      drawGoblin(c, r, "#a6e04a", "#4d7d1c");
+      crown(c, r);
+      // club
+      c.strokeStyle = "#6b4423";
+      c.lineWidth = 5;
       c.beginPath();
-      c.arc(1, 2, 4, 0.2, Math.PI - 0.2);
+      c.moveTo(r - 2, 6);
+      c.lineTo(r + 12, -12);
       c.stroke();
+      circle(c, r + 13, -14, 6, "#8b5e34", "#4a2e14");
       break;
     case "wolf":
-      c.strokeStyle = "#5c6072";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(-11, -2);
-      c.lineTo(-18, -8 + bob);
-      c.stroke();
-      ellipse(c, -2, 1, 13, 7.5, "#8b8fa3");
-      circle(c, 10, -4, 7, "#a3a7ba", "#5c6072");
-      poly(c, [6, -9, 8, -17, 11, -9], "#5c6072");
-      poly(c, [11, -9, 14, -16, 15, -8], "#5c6072");
-      circle(c, 12, -5, 1.6, "#ffe14a");
-      circle(c, 17, -2, 1.5, "#222222");
+      drawWolf(c, bob, "#8b8fa3", "#a3a7ba", "#5c6072", "#ffe14a");
+      break;
+    case "alpha":
+      c.save();
+      c.scale(r / 11, r / 11);
+      drawWolf(c, bob, "#3f4254", "#565a70", "#1f2130", "#ff4a4a");
+      poly(c, [-10, -6, -6, -13, -2, -6, 2, -12, 5, -6], "#e8e8f0");
+      c.restore();
       break;
     case "orc":
-      circle(c, 0, 0, r, "#4d8f3a", "#2c5a20");
-      ellipse(c, -r + 3, -2, 6, 4, "#8b5e34");
-      ellipse(c, r - 3, -2, 6, 4, "#8b5e34");
-      eyes(c, 1, -4, 5, 3, "#ffe9a8");
-      poly(c, [-5, 4, -3, 10, -1, 4], "#ffffff");
-      poly(c, [3, 4, 5, 10, 7, 4], "#ffffff");
+      drawOrc(c, r, "#4d8f3a", "#2c5a20");
+      break;
+    case "warlord":
+      drawOrc(c, r, "#3f7a55", "#1f4a30");
+      // horned helmet
+      poly(c, [-r + 2, -r * 0.45, 0, -r - 5, r - 2, -r * 0.45], "#7b8794", "#3e4852");
+      poly(c, [-r + 4, -r * 0.6, -r - 8, -r - 10, -r + 10, -r * 0.8], "#f5e6c8", "#8a7550");
+      poly(c, [r - 4, -r * 0.6, r + 8, -r - 10, r - 10, -r * 0.8], "#f5e6c8", "#8a7550");
+      break;
+    case "berserker":
+      drawOrc(c, r, "#d2553f", "#7a2416", "#ffffff");
+      // war paint and two axes
+      c.fillStyle = "#2a2f38";
+      c.fillRect(-r * 0.6, -r * 0.62, r * 1.2, 3);
+      for (const side of [-1, 1]) {
+        c.strokeStyle = "#6b4423";
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(side * (r - 2), 8);
+        c.lineTo(side * (r + 9), -14);
+        c.stroke();
+        poly(c, [side * (r + 4), -16, side * (r + 18), -20, side * (r + 15), -6], "#d5dbe3", "#6b7480");
+      }
       break;
     case "knight":
-      circle(c, 0, 0, r, "#c5ccd6", "#6b7480");
+      drawKnight(c, r, "#c5ccd6", "#6b7480", "#e23d3d", "#3b82f6", "#2a2f38");
+      break;
+    case "blackknight":
+      drawKnight(c, r, "#3a3f4b", "#12141a", "#a855f7", "#7c1d1d", "#ff4a4a");
+      // sword
+      c.strokeStyle = "#d5dbe3";
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(-r + 2, 6);
+      c.lineTo(-r - 12, -16);
+      c.stroke();
+      break;
+    case "flyer":
+      drawBat(c, flap, "#7c4bc0", "#9a6be0", "#4a2a80", "#ffe14a");
+      break;
+    case "harpy":
+      c.save();
+      c.scale(r / 12, r / 12);
+      drawBat(c, flap, "#3fb8c9", "#f3d9b1", "#1f6f7d", "#222222");
+      // feather crest and beak
+      poly(c, [-3, -8, 0, -19, 3, -8], "#ff7ab6", "#a83a72");
+      poly(c, [6, 0, 13, 2, 6, 4], "#ffb347", "#8a5a00");
+      c.restore();
+      break;
+    case "dragon":
+      c.save();
+      c.scale(r / 14, r / 14);
+      poly(c, [-4, -2, -34, -18 * flap - 14, -26, 0, -20, 10], "#e2562b", "#7a1f15");
+      poly(c, [4, -2, 34, -18 * flap - 14, 26, 0, 20, 10], "#e2562b", "#7a1f15");
+      poly(c, [-8, 8, -26, 16, -10, 2], "#c0392b", "#7a1f15");
+      ellipse(c, 0, 2, 12, 9, "#c0392b");
+      ellipse(c, 0, 5, 7, 5, "#ffd27a");
+      circle(c, 10, -6, 8, "#d8472f", "#7a1f15");
+      poly(c, [6, -12, 4, -22, 10, -13], "#f5e6c8", "#8a7550");
+      poly(c, [11, -13, 13, -22, 15, -11], "#f5e6c8", "#8a7550");
+      circle(c, 12, -7, 2, "#ffe14a");
+      poly(c, [17, -5, 28, -3 + flap * 2, 17, 0], "#ffb347", "#e2562b");
+      c.restore();
+      break;
+    case "swampbeast":
+      circle(c, 0, 2, r, "#5d7f4a", "#2f4a26");
+      ellipse(c, -r * 0.5, r * 0.5, r * 0.5, r * 0.35, "#4a6a3a");
+      ellipse(c, r * 0.45, r * 0.45, r * 0.55, r * 0.35, "#4a6a3a");
+      poly(c, [-r * 0.7, -r * 0.5, -r * 0.4, -r - 8, -r * 0.1, -r * 0.7], "#7fae5a", "#2f4a26");
+      poly(c, [r * 0.1, -r * 0.75, r * 0.4, -r - 10, r * 0.7, -r * 0.5], "#7fae5a", "#2f4a26");
+      eyes(c, -4, -6, 6, 4, "#f4ff7a");
+      circle(c, 12, -2, 3.5, "#f4ff7a");
+      circle(c, 12, -2, 1.5, "#222222");
+      c.fillStyle = "#1f2d18";
+      c.fillRect(-r * 0.45, r * 0.25, r * 0.9, 4);
+      break;
+    case "golem":
+      poly(c, [-r, -r * 0.5, -r * 0.5, -r, r * 0.5, -r, r, -r * 0.5, r, r * 0.6, r * 0.5, r, -r * 0.5, r, -r, r * 0.6], "#9aa3ad", "#4b5560");
+      poly(c, [-r * 0.9, -r * 0.4, -r * 0.45, -r * 0.9, 0, -r * 0.9, -r * 0.3, -r * 0.2], "rgba(255,255,255,0.25)");
+      c.strokeStyle = "#4b5560";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-r * 0.2, -r);
+      c.lineTo(r * 0.1, -r * 0.3);
+      c.lineTo(-r * 0.3, r * 0.4);
+      c.moveTo(r * 0.1, -r * 0.3);
+      c.lineTo(r * 0.8, 0);
+      c.stroke();
+      eyes(c, 1, -r * 0.35, r * 0.35, r * 0.17, "#6ef2ff");
       c.fillStyle = "#2a2f38";
-      c.fillRect(-2, -5, r, 3.5);
-      poly(c, [-2, -r, 2, -r - 9, 6, -r], "#e23d3d");
-      poly(c, [r - 4, -2, r + 5, -2, r + 5, 7, r, 11, r - 4, 7], "#3b82f6", "#1e3a8a");
+      c.fillRect(-r * 0.35, r * 0.25, r * 0.7, 4);
       break;
-    case "flyer": {
-      const flap = frozen ? 0.2 : Math.sin(e.phase * 14) * 0.7;
-      poly(c, [-3, 0, -20, -10 * flap - 6, -14, 6], "#7c4bc0", "#4a2a80");
-      poly(c, [3, 0, 20, -10 * flap - 6, 14, 6], "#7c4bc0", "#4a2a80");
-      circle(c, 0, 0, 8, "#9a6be0", "#4a2a80");
-      poly(c, [-6, -6, -4, -13, -1, -7], "#4a2a80");
-      poly(c, [1, -7, 4, -13, 6, -6], "#4a2a80");
-      eyes(c, 0.5, -1, 3, 2, "#ffe14a");
-      break;
-    }
     case "boss":
       circle(c, 0, 0, r, "#c0392b", "#7a1f15");
       ellipse(c, 0, 8, r * 0.6, r * 0.45, "#e58a6f");
       poly(c, [-r + 4, -12, -r - 6, -30, -r + 14, -20], "#f5e6c8", "#8a7550");
       poly(c, [r - 4, -12, r + 6, -30, r - 14, -20], "#f5e6c8", "#8a7550");
-      poly(c, [-12, -r + 2, -12, -r - 12, -6, -r - 5, 0, -r - 14, 6, -r - 5, 12, -r - 12, 12, -r + 2], "#ffd84a", "#8a6200");
+      crown(c, r);
       eyes(c, 1, -6, 8, 4.5, "#ffe14a");
       poly(c, [-8, 6, -5, 14, -2, 6], "#ffffff");
       poly(c, [4, 6, 7, 14, 10, 6], "#ffffff");
       break;
   }
-  if (e.type !== "wolf" && e.type !== "flyer") circle(c, -r * 0.38, -r * 0.45, r * 0.24, "rgba(255,255,255,0.28)");
+  if (!NO_SHINE.includes(e.type)) circle(c, -r * 0.38, -r * 0.45, r * 0.24, "rgba(255,255,255,0.28)");
   if (e.hitFlash > 0) circle(c, 0, 0, r + 1, "rgba(255,255,255,0.55)");
   if (frozen || e.slowTimer > 0) circle(c, 0, 0, r + 2, frozen ? "rgba(150,220,255,0.55)" : "rgba(150,220,255,0.3)");
   c.restore();
-  if (e.hp < e.maxHp) {
-    bar(c, e.x, e.y - lift - r - (e.type === "boss" ? 24 : 12), e.type === "boss" ? 60 : r * 2 + 6, e.hp / e.maxHp, e.armor > 0 ? "#9ecbff" : "#6ee05a");
+  if (boss) {
+    // Bosses always show their name and a wide health bar.
+    const top = e.y - lift - r - 26;
+    bar(c, e.x, top, 64, e.hp / e.maxHp, e.armor > 0 ? "#9ecbff" : "#ff7a5a");
+    c.font = `800 13px ${FONT}`;
+    c.textAlign = "center";
+    c.textBaseline = "alphabetic";
+    c.lineWidth = 3;
+    c.strokeStyle = "rgba(40,24,8,0.85)";
+    c.strokeText(enemyStats(e.type).name, e.x, top - 6);
+    c.fillStyle = "#ffe9a8";
+    c.fillText(enemyStats(e.type).name, e.x, top - 6);
+  } else if (e.hp < e.maxHp) {
+    bar(c, e.x, e.y - lift - r - 12, r * 2 + 6, e.hp / e.maxHp, e.armor > 0 ? "#9ecbff" : "#6ee05a");
   }
 }

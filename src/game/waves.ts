@@ -1,5 +1,5 @@
 import { BALANCE } from "./balance";
-import type { EnemyType } from "./types";
+import { BOSS_TYPES, type EnemyType } from "./types";
 
 export interface SpawnGroup {
   type: EnemyType;
@@ -57,13 +57,12 @@ export function endlessScaling(n: number): { hp: number; speed: number } {
 }
 
 const ENDLESS_POOL: readonly EnemyType[] = ["goblin", "wolf", "orc", "knight", "flyer"];
-const BASE_INTERVAL: Record<EnemyType, number> = {
+const BASE_INTERVAL: Partial<Record<EnemyType, number>> = {
   goblin: 0.9,
   wolf: 0.55,
   orc: 1.8,
   knight: 1.7,
   flyer: 1.0,
-  boss: 1,
 };
 
 /** Builds endless wave n (1-based): more and tougher enemy types the further you get. */
@@ -86,13 +85,16 @@ export function generateEndlessWave(n: number, rng: () => number, pathCount: num
     return {
       type,
       count,
-      interval: Math.max(0.3, BASE_INTERVAL[type] * tighten),
+      interval: Math.max(0.3, (BASE_INTERVAL[type] ?? 1) * tighten),
       delay: i * 3,
       path: Math.min(pathCount - 1, Math.floor(rng() * pathCount)),
     };
   });
   if (n % E.bossEvery === 0) {
-    groups.push({ type: "boss", count: Math.floor(n / E.bossEvery), interval: 8, delay: 2, path: 0 });
+    // A new boss each time; after all ten have come they return in bigger groups.
+    const k = Math.floor(n / E.bossEvery) - 1;
+    const type = BOSS_TYPES[k % BOSS_TYPES.length] ?? "boss";
+    groups.push({ type, count: 1 + Math.floor(k / BOSS_TYPES.length), interval: 8, delay: 2, path: 0 });
   }
   return { groups };
 }

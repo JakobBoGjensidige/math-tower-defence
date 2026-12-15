@@ -4,7 +4,7 @@ import { BALANCE, FIELD, towerLevelStats } from "@/game/balance";
 import { ENDLESS_LEVEL, LEVELS, type LevelConfig } from "@/game/levels";
 import { buildPath, distToPolyline } from "@/game/pathing";
 import { mulberry32 } from "@/game/rng";
-import { ENEMY_TYPES, TOWER_TYPES } from "@/game/types";
+import { BOSS_TYPES, ENEMY_TYPES, isBoss, TOWER_TYPES } from "@/game/types";
 import { endlessScaling, flattenWave, generateEndlessWave, waveThreat } from "@/game/waves";
 
 const ALL: LevelConfig[] = [...LEVELS, ENDLESS_LEVEL];
@@ -12,8 +12,8 @@ const cheapestTower = Math.min(...TOWER_TYPES.map((t) => towerLevelStats(t, 0).c
 const inside = (x: number, y: number): boolean => x >= 0 && x <= FIELD.w && y >= 0 && y <= FIELD.h;
 
 describe("level config", () => {
-  it("has 10 handcrafted levels numbered 1-10", () => {
-    expect(LEVELS.map((l) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it("has 5 handcrafted levels numbered 1-5", () => {
+    expect(LEVELS.map((l) => l.id)).toEqual([1, 2, 3, 4, 5]);
   });
 
   for (const level of ALL) {
@@ -106,42 +106,49 @@ describe("level config", () => {
     });
   }
 
-  it("difficulty rises through the map, not the maths", () => {
+  it("every level starts with 100 coins: enough for one cheap tower, the rest comes from the maths", () => {
+    for (const level of ALL) expect(level.startCoins).toBe(100);
+    expect(BALANCE.waveBonus).toBe(0);
+  });
+
+  it("levels get longer, and the map gets harder from first to last", () => {
     for (let i = 1; i < LEVELS.length; i++) {
-      const prev = LEVELS[i - 1];
-      const cur = LEVELS[i];
-      if (!prev || !cur) continue;
-      expect(cur.startCoins).toBeGreaterThanOrEqual(250);
-      expect(cur.hpMult).toBeGreaterThanOrEqual(prev.hpMult);
-      expect(cur.speedMult).toBeGreaterThanOrEqual(prev.speedMult);
-      expect(cur.waves.length).toBeGreaterThanOrEqual(prev.waves.length);
+      expect(LEVELS[i]?.waves.length ?? 0).toBeGreaterThan(LEVELS[i - 1]?.waves.length ?? 0);
     }
-    const [first, last] = [LEVELS[0], LEVELS[9]];
+    const [first, last] = [LEVELS[0], LEVELS[4]];
     expect(first?.paths).toHaveLength(1);
     expect(last?.paths).toHaveLength(3);
-    expect(last?.pads.length ?? 0).toBeLessThan(first?.pads.length ?? 0);
+    expect(first?.mechanics).toEqual({});
     expect(first?.pads.some((pad) => pad.locked)).toBe(false);
     expect(last?.pads.some((pad) => pad.locked)).toBe(true);
   });
 
-  it("level 1 is a gentle tutorial: one path, only nisser, ulve and one ork", () => {
-    const types = new Set(LEVELS[0]?.waves.flatMap((w) => w.groups.map((grp) => grp.type)));
-    expect([...types].sort()).toEqual(["goblin", "orc", "wolf"]);
-    expect(LEVELS[0]?.mechanics).toEqual({});
-  });
-
-  it("new enemies and mechanics arrive gradually and bosses come every 5th level", () => {
+  it("new enemies and mechanics arrive gradually", () => {
     const firstLevelWith = (type: string): number =>
       LEVELS.find((l) => l.waves.some((w) => w.groups.some((grp) => grp.type === type)))?.id ?? -1;
-    expect(firstLevelWith("wolf")).toBeLessThanOrEqual(2);
-    expect(firstLevelWith("knight")).toBe(4);
-    expect(firstLevelWith("flyer")).toBe(6);
-    const bossLevels = LEVELS.filter((l) => l.waves.some((w) => w.groups.some((grp) => grp.type === "boss"))).map((l) => l.id);
-    expect(bossLevels).toEqual([5, 10]);
-    expect(LEVELS.find((l) => l.mechanics.river)?.id).toBe(3);
-    expect(LEVELS.find((l) => l.mechanics.wind)?.id).toBe(6);
-    expect(LEVELS.find((l) => l.mechanics.fog)?.id).toBe(7);
-    expect(LEVELS.find((l) => l.mechanics.bridge)?.id).toBe(9);
+    expect(firstLevelWith("wolf")).toBe(1);
+    expect(firstLevelWith("knight")).toBe(2);
+    expect(firstLevelWith("flyer")).toBe(3);
+    expect(LEVELS.find((l) => l.mechanics.river)?.id).toBe(2);
+    expect(LEVELS.find((l) => l.mechanics.wind)?.id).toBe(3);
+    expect(LEVELS.find((l) => l.mechanics.fog)?.id).toBe(4);
+    expect(LEVELS.find((l) => l.mechanics.bridge)?.id).toBe(5);
+  });
+
+  it("every level ends with a boss and has at least two bosses", () => {
+    for (const level of LEVELS) {
+      const last = level.waves[level.waves.length - 1];
+      expect(last?.groups.some((grp) => isBoss(grp.type)), level.name).toBe(true);
+      const bosses = new Set(level.waves.flatMap((w) => w.groups.map((grp) => grp.type)).filter(isBoss));
+      expect(bosses.size, level.name).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("there are ten bosses and the last wave of the last level sends them all", () => {
+    expect(BOSS_TYPES).toHaveLength(10);
+    const finale = LEVELS[4]?.waves[LEVELS[4].waves.length - 1];
+    const sent = new Set(finale?.groups.map((grp) => grp.type));
+    for (const boss of BOSS_TYPES) expect(sent.has(boss), boss).toBe(true);
   });
 });
 
@@ -158,7 +165,7 @@ describe("endless waves", () => {
         expect(grp.path).toBeLessThan(ENDLESS_LEVEL.paths.length);
         expect(n).toBeGreaterThanOrEqual(BALANCE.endless.unlockAt[grp.type]);
       }
-      expect(w.groups.some((grp) => grp.type === "boss")).toBe(n % BALANCE.endless.bossEvery === 0);
+      expect(w.groups.some((grp) => isBoss(grp.type))).toBe(n % BALANCE.endless.bossEvery === 0);
       threats.push(waveThreat(w) * endlessScaling(n).hp);
     }
     expect(threats[9] ?? 0).toBeGreaterThan((threats[0] ?? 0) * 3);

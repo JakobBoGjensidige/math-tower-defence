@@ -32,4 +32,6 @@ use the editor.
 ## Project rules
 - Game simulation lives in `src/game/` and must not import React or touch the DOM (except `render.ts`, `loop.ts`, `audio.ts`), so it can be stepped in tests.
 - All tunable numbers go in `src/game/balance.ts`; levels are data in `src/game/levels.ts`. Why: easy tuning.
+- Bosses are ordinary enemy types listed in `BOSS_TYPES` (`src/game/types.ts`); ask `isBoss(type)`, never compare with a type name. Why: boss rules (slow resist, name bar, announcement) must cover every boss.
+- After changing coin income or wave data, rerun a bot simulation over all levels and keep the test "a player who never solves a problem loses every level" passing. Why: coins must come from the maths.
 - Tests live in `src/test/`, never under `src/routes/`.

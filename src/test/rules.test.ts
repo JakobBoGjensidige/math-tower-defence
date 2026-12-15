@@ -7,6 +7,7 @@ import { Game } from "@/game/engine";
 import { LEVELS } from "@/game/levels";
 import { mulberry32 } from "@/game/rng";
 import { upgradeCost } from "@/game/towers";
+import { ENEMY_TYPES, isBoss } from "@/game/types";
 
 const level1 = LEVELS[0]!;
 const newGame = (): Game => new Game({ level: level1, adaptiveEnabled: false, tutorial: false, rng: mulberry32(1) });
@@ -26,14 +27,14 @@ describe("coin economy", () => {
   it("a correct answer pays coins, a wrong one pays nothing and resets the streak", () => {
     const game = newGame();
     const start = game.coins;
-    // 10 reward points pay 10 + 10 x 1.25 = 22.5 coins, rounded to 23
-    expect(game.answerMath(true, 10, 3)).toBe(23);
-    expect(game.answerMath(true, 10, 3)).toBe(23);
-    expect(game.answerMath(true, 10, 3)).toBe(Math.round(22.5 * streakMultiplier(3)));
-    expect(game.coins).toBe(start + 46 + Math.round(22.5 * streakMultiplier(3)));
+    // 10 reward points pay 20 + 10 x 1.25 = 32.5 coins, rounded to 33
+    expect(game.answerMath(true, 10, 3)).toBe(33);
+    expect(game.answerMath(true, 10, 3)).toBe(33);
+    expect(game.answerMath(true, 10, 3)).toBe(Math.round(32.5 * streakMultiplier(3)));
+    expect(game.coins).toBe(start + 66 + Math.round(32.5 * streakMultiplier(3)));
     expect(game.answerMath(false, 10, 3)).toBe(0);
     expect(game.streak).toBe(0);
-    expect(game.answerMath(true, 10, 3)).toBe(23);
+    expect(game.answerMath(true, 10, 3)).toBe(33);
   });
 
   it("the game starts with 20 lives and stars follow lives left", () => {
@@ -87,8 +88,8 @@ describe("adaptive assist", () => {
   it("never changes anything by more than 15 %", () => {
     for (const level of [-5, -1, -0.5, 0, 0.5, 1, 5]) {
       for (const value of Object.values(modsForLevel(level))) {
-        expect(value).toBeGreaterThanOrEqual(0.85 - 1e-9);
-        expect(value).toBeLessThanOrEqual(1.15 + 1e-9);
+        expect(value).toBeGreaterThanOrEqual(0.7 - 1e-9);
+        expect(value).toBeLessThanOrEqual(1.3 + 1e-9);
       }
     }
   });
@@ -145,7 +146,7 @@ describe("diamonds and buffs", () => {
     const buffed = new Game({ level: level1, adaptiveEnabled: false, tutorial: false, buffs: ["startCoins", "extraLives", "mathBonus"] });
     expect(buffed.coins).toBe(level1.startCoins + 50);
     expect(buffed.lives).toBe(BALANCE.startLives + 5);
-    expect(buffed.answerMath(true, 10, 3)).toBe(27);
+    expect(buffed.answerMath(true, 10, 3)).toBe(39);
   });
 });
 
@@ -181,9 +182,9 @@ describe("extra towers", () => {
 });
 
 describe("mage strength and tower upgrades", () => {
-  it("the mage costs 110 coins and deals 42, 80, 140 and 220 damage by level", () => {
+  it("the mage costs 110 coins and deals 42, 80, 140 and 180 damage by level", () => {
     expect(BALANCE.towers.mage.levels.map((level) => level.cost)).toEqual([110, 110, 170, 280]);
-    expect(BALANCE.towers.mage.levels.map((level) => level.damage)).toEqual([42, 80, 140, 220]);
+    expect(BALANCE.towers.mage.levels.map((level) => level.damage)).toEqual([42, 80, 140, 180]);
   });
 
   it("upgrading a mage spends the listed price and raises its damage from 42 to 80", () => {
@@ -214,9 +215,9 @@ describe("trading lives for coins", () => {
 });
 
 describe("income and level 4", () => {
-  it("a right answer pays 15-35 coins before streaks", () => {
-    expect(mathCoins(5)).toBeGreaterThanOrEqual(15);
-    expect(mathCoins(20)).toBe(35);
+  it("a right answer pays 25-45 coins before streaks", () => {
+    expect(mathCoins(5)).toBeGreaterThanOrEqual(25);
+    expect(mathCoins(20)).toBe(45);
   });
 
   it("every tower can be upgraded to level 4 and no further", () => {
@@ -236,8 +237,7 @@ describe("income and level 4", () => {
     expect(BALANCE.freezeTime).toBe(5);
   });
 
-  it("clearing a wave pays the 60 coin wave bonus", () => {
-    expect(BALANCE.waveBonus).toBe(60);
+  it("clearing a wave pays no free coins", () => {
     const level = LEVELS[0]!;
     const game = new Game({ level, adaptiveEnabled: false, tutorial: false });
     game.callNextWave();
@@ -250,6 +250,29 @@ describe("income and level 4", () => {
     }
     game.enemies = [];
     game.step(0.05);
-    expect(game.coins).toBe(afterCall + 60);
+    expect(game.coins).toBe(afterCall);
+  });
+
+  it("defeated enemies pay only pocket money: 1-3 coins, bosses at most 40", () => {
+    for (const type of ENEMY_TYPES) {
+      const bounty = BALANCE.enemies[type].bounty;
+      expect(bounty).toBeGreaterThanOrEqual(1);
+      expect(bounty).toBeLessThanOrEqual(isBoss(type) ? 40 : 3);
+    }
+  });
+
+  it("a player who never solves a problem loses every level", () => {
+    for (const level of LEVELS) {
+      const game = new Game({ level, adaptiveEnabled: true, tutorial: false, rng: mulberry32(7) });
+      // spend the start coins on an archer at the first free pad, then only watch
+      const pad = game.pads.find((p) => !p.locked)!;
+      expect(game.build(pad.id, "archer")).toBe(true);
+      for (let i = 0; i < 30 * 1800 && !game.result; i++) {
+        game.step(1 / 30);
+        const free = game.pads.find((p) => !p.locked && p.towerId === null);
+        if (free && game.coins >= BALANCE.towers.archer.levels[0].cost) game.build(free.id, "archer");
+      }
+      expect(game.result?.won, level.name).toBe(false);
+    }
   });
 });

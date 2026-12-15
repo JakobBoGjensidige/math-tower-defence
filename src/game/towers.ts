@@ -2,7 +2,7 @@ import { BALANCE, MAX_TOWER_LEVEL, towerLevelStats, towerStats } from "./balance
 import { damageEnemy, FLY_HEIGHT, inRange } from "./collisions";
 import { ring } from "./effects";
 import type { Enemy, Tower, World } from "./entities";
-import type { TowerType } from "./types";
+import { isBoss, type TowerType } from "./types";
 
 /** Range after the level's fog (if any) is applied. */
 export function towerRange(w: World, type: TowerType, level: number): number {
@@ -38,7 +38,7 @@ export function updateTowers(w: World, dt: number): void {
       for (const e of w.enemies) {
         if (!e.alive || e.flying || !inRange(t.x, t.y, e, range)) continue;
         hit = true;
-        const slow = (stats.slow ?? 0) * (e.type === "boss" ? BALANCE.bossSlowResist : 1);
+        const slow = (stats.slow ?? 0) * (isBoss(e.type) ? BALANCE.bossSlowResist : 1);
         e.slowFactor = Math.max(e.slowFactor, slow);
         e.slowTimer = Math.max(e.slowTimer, stats.slowTime ?? 0);
         damageEnemy(w, e, stats.damage, def.damageKind);

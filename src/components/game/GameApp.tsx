@@ -81,14 +81,20 @@ export function GameApp() {
         <h2 className="mb-2 text-2xl font-bold">Baner</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {LEVELS.map((l) => (
-            <button key={l.id} className={`${btn} flex items-center gap-2 text-left`} onClick={() => setLevelId(l.id)}>
-              <span className="g-badge">{l.id}</span>
-              <span className="min-w-0">{l.name}</span>
+            <button key={l.id} className={`${btn} flex flex-col gap-2 text-left`} onClick={() => setLevelId(l.id)}>
+              <LevelThumb level={l} />
+              <span className="flex items-center gap-2">
+                <span className="g-badge">{l.id}</span>
+                <span className="min-w-0">{l.name}</span>
+              </span>
             </button>
           ))}
-          <button className={`${btn} flex items-center gap-2 text-left`} onClick={() => setLevelId(ENDLESS_LEVEL.id)}>
-            <span className="g-badge">∞</span>
-            <span className="min-w-0">Uendelig tilstand</span>
+          <button className={`${btn} flex flex-col gap-2 text-left`} onClick={() => setLevelId(ENDLESS_LEVEL.id)}>
+            <LevelThumb level={ENDLESS_LEVEL} />
+            <span className="flex items-center gap-2">
+              <span className="g-badge">∞</span>
+              <span className="min-w-0">Uendelig tilstand</span>
+            </span>
           </button>
         </div>
       </section>
@@ -119,6 +125,51 @@ export function GameApp() {
       </section>
       <button className={`${btnGo} px-12 py-3 text-3xl`} onClick={() => setLevelId(1)}>▶ Spil</button>
     </main>
+  );
+}
+
+const THUMB_GRASS: Record<LevelConfig["theme"], string> = {
+  meadow: "#8fd45c",
+  forest: "#5faf4c",
+  swamp: "#86a877",
+  mountain: "#a3c088",
+};
+
+/** A small picture of the level's map: paths, river, bridge and build pads. */
+function LevelThumb({ level }: { level: LevelConfig }) {
+  const { river, bridge, fog } = level.mechanics;
+  const pts = (list: readonly { x: number; y: number }[]) => list.map((q) => `${q.x},${q.y}`).join(" ");
+  return (
+    <svg
+      viewBox="0 0 960 600"
+      className="w-full rounded-lg border-2 border-black/30"
+      role="img"
+      aria-label={`Kort over ${level.name}`}
+    >
+      <rect width="960" height="600" fill={THUMB_GRASS[level.theme]} />
+      {river && <polyline points={pts(river.points)} fill="none" stroke="#5db7ee" strokeWidth={river.width + 14} />}
+      {level.paths.map((path, i) => (
+        <polyline key={`e${i}`} points={pts(path)} fill="none" stroke="#8a5a2b" strokeWidth="64" strokeLinejoin="round" />
+      ))}
+      {level.paths.map((path, i) => (
+        <polyline key={i} points={pts(path)} fill="none" stroke="#e3bd7c" strokeWidth="48" strokeLinejoin="round" />
+      ))}
+      {bridge && (
+        <rect x={bridge.x - 34} y={bridge.y - 34} width="68" height="68" rx="8" fill="#a9743c" stroke="#5a3a1c" strokeWidth="8" />
+      )}
+      {level.pads.map((pad, i) => (
+        <circle
+          key={i}
+          cx={pad.x}
+          cy={pad.y}
+          r="24"
+          fill={pad.locked ? "#9aa3ad" : "#fff3d1"}
+          stroke={pad.locked ? "#4b5560" : "#8a6200"}
+          strokeWidth="8"
+        />
+      ))}
+      {fog !== undefined && <rect width="960" height="600" fill="#ffffff" opacity="0.35" />}
+    </svg>
   );
 }
 

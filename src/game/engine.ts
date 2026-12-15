@@ -8,7 +8,7 @@ import type { Enemy, PadState, Particle, Projectile, Soldier, Tower, World } fro
 import type { LevelConfig } from "./levels";
 import { buildPath, nearestOnPath, pointAt, type Path } from "./pathing";
 import { sellValue, towerRange, updateTowers, upgradeCost } from "./towers";
-import type { BuffId, PowerUpType, Sfx, TowerType } from "./types";
+import { isBoss, type BuffId, type PowerUpType, type Sfx, type TowerType } from "./types";
 import { endlessScaling, flattenWave, generateEndlessWave, type SpawnEvent } from "./waves";
 
 export type Selection =
@@ -167,9 +167,9 @@ export class Game implements World {
 
   onEnemyKilled(e: Enemy): void {
     const coins = this.earn(e.bounty);
-    burst(this, e.x, e.y, e.type === "boss" ? "#ff6b4a" : "#ffe08a", e.type === "boss" ? 40 : 8, 100, 3);
+    burst(this, e.x, e.y, isBoss(e.type) ? "#ff6b4a" : "#ffe08a", isBoss(e.type) ? 40 : 8, 100, 3);
     if (coins > 0) floatText(this, e.x, e.y - 16, `+${coins}`, "#ffd84a", 14);
-    if (e.type === "boss") {
+    if (isBoss(e.type)) {
       ring(this, e.x, e.y, 90, "#ffb347", 0.6);
       this.sfx("boom");
     }
@@ -216,8 +216,10 @@ export class Game implements World {
     if (this.wavesOwed > 0 && !this.spawning && this.enemies.length === 0 && this.lives > 0) {
       const coins = this.earn(BALANCE.waveBonus * this.wavesOwed);
       this.wavesOwed = 0;
-      floatText(this, 480, 120, `Bølge klaret: +${coins}`, "#ffd84a", 20);
-      this.sfx("coin");
+      if (coins > 0) {
+        floatText(this, 480, 120, `Bølge klaret: +${coins}`, "#ffd84a", 20);
+        this.sfx("coin");
+      }
     }
 
     if (this.lives <= 0) {
@@ -253,7 +255,12 @@ export class Game implements World {
     let index = Math.min(ev.path, this.paths.length - 1);
     if (bridge && this.bridgeCollapsed && index === bridge.path) index = bridge.reroute;
     const path = enemyStats(ev.type).flying ? this.flyPaths[index] : this.paths[index];
-    if (path) spawnEnemy(this, ev.type, path);
+    if (!path) return;
+    spawnEnemy(this, ev.type, path);
+    if (isBoss(ev.type)) {
+      floatText(this, 480, 150, `Boss: ${enemyStats(ev.type).name}!`, "#ffb347", 26);
+      this.sfx("boom");
+    }
   }
 
   private startWave(): void {

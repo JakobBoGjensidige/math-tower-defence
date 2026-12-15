@@ -2,7 +2,7 @@ import { BALANCE, enemyStats } from "./balance";
 import { damageEnemy } from "./collisions";
 import type { Enemy, Soldier, World } from "./entities";
 import { distToPolyline, pointAt, type Path } from "./pathing";
-import type { EnemyType } from "./types";
+import { isBoss, type EnemyType } from "./types";
 
 export function spawnEnemy(w: World, type: EnemyType, path: Path, dist = 0): Enemy {
   const def = enemyStats(type);
@@ -74,7 +74,7 @@ export function updateEnemies(w: World, dt: number): void {
     }
     e.blocked = blocker !== undefined;
     if (blocker) {
-      blocker.hp -= (e.type === "boss" ? BALANCE.soldier.bossDps : BALANCE.soldier.enemyDps) * dt;
+      blocker.hp -= (isBoss(e.type) ? BALANCE.soldier.bossDps : BALANCE.soldier.enemyDps) * dt;
       continue;
     }
 
