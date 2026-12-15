@@ -36,3 +36,5 @@ use the editor.
 - After changing coin income or wave data, rerun a bot simulation over all levels and keep the test "a player who never solves a problem loses every level" passing. Why: coins must come from the maths.
 - Tests live in `src/test/`, never under `src/routes/`.
 - Playback speed scales elapsed time in `loop.ts`, not the fixed simulation timestep; increase the frame step budget with speed so ×5 is not capped. Why: preserve combat and economy rules at every speed.
+- Filter maths types through the same grade/setting helper for generation and type listings. Why: exclusions must apply to normal and bonus questions alike.
+- Apply campaign HP growth when a wave starts, not to existing enemies; keep endless scaling separate. Why: no mid-combat health jumps or double scaling.

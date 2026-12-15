@@ -766,8 +766,14 @@ const BANK: Record<Grade, TypeDef[]> = { "4-6": GRADE_4_6, "7-9": GRADE_7_9 };
 const LEVEL_INDEX: Record<MathLevel, L> = { easy: 0, normal: 1, hard: 2 };
 
 /** The problem types a grade band can produce. */
-export function problemTypes(grade: Grade): ProblemType[] {
-  return BANK[grade].map((d) => d.type);
+export function problemTypes(grade: Grade, level?: MathLevel): ProblemType[] {
+  return allowedDefs(grade, level).map((d) => d.type);
+}
+
+function allowedDefs(grade: Grade, level?: MathLevel): TypeDef[] {
+  return grade === "4-6" && level === "easy"
+    ? BANK[grade].filter((d) => !d.type.startsWith("fraction_"))
+    : BANK[grade];
 }
 
 function pickType(defs: TypeDef[], rng: Rng, avoid: ProblemType | undefined): TypeDef {
@@ -795,7 +801,7 @@ export function generateProblem(
   /** Texts already shown; they are avoided as long as a new one can be found. */
   seen?: ReadonlySet<string>,
 ): Problem {
-  const defs = BANK[grade];
+  const defs = allowedDefs(grade, level);
   const l = LEVEL_INDEX[level];
   for (let attempt = 0; ; attempt++) {
     const def = pickType(defs, rng, previous?.type);

@@ -47,6 +47,12 @@ export function waveThreat(w: WaveDef): number {
   return w.groups.reduce((sum, grp) => sum + grp.count * BALANCE.endless.threat[grp.type], 0);
 }
 
+/** Campaign HP multiplier for wave n; existing enemies keep their health. */
+export function campaignHp(n: number): number {
+  const C = BALANCE.campaign;
+  return Math.min(C.maxHp, 1 + Math.max(0, n - C.hpAfterWave) * C.hpPerWave);
+}
+
 /** Enemy HP and speed multipliers for endless wave n (1-based). */
 export function endlessScaling(n: number): { hp: number; speed: number } {
   const E = BALANCE.endless;

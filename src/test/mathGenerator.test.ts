@@ -110,6 +110,19 @@ function independentAnswer(p: Problem): number | null {
 }
 
 describe("mathGenerator", () => {
+  it("4-6 easy excludes fractions while other settings keep their types", () => {
+    const fractions = problemTypes("4-6").filter((type) => type.startsWith("fraction_"));
+    expect(fractions).toHaveLength(4);
+    for (const p of sample("4-6", "easy", 42)) {
+      expect(p.type).not.toMatch(/^fraction_/);
+      expect(p.text).not.toContain("/");
+    }
+    for (const level of ["normal", "hard"] as const) {
+      const types = new Set(sample("4-6", level, 42).map((p) => p.type));
+      for (const fraction of fractions) expect(types.has(fraction)).toBe(true);
+    }
+    for (const level of LEVELS) expect(problemTypes("7-9", level)).toEqual(problemTypes("7-9"));
+  });
   for (const grade of GRADES) {
     for (const level of LEVELS) {
       const problems = sample(grade, level, grade.length * 1000 + level.length);
@@ -145,11 +158,11 @@ describe("mathGenerator", () => {
           expect(problems[i]?.type).not.toBe(problems[i - 1]?.type);
         }
         const seen = new Set(problems.map((p) => p.type));
-        expect([...seen].sort()).toEqual(problemTypes(grade).sort());
+        expect([...seen].sort()).toEqual(problemTypes(grade, level).sort());
       });
 
       it(`${grade} ${level}: stays inside the grade band`, () => {
-        const allowed = new Set(problemTypes(grade));
+        const allowed = new Set(problemTypes(grade, level));
         for (const p of problems) {
           expect(allowed.has(p.type)).toBe(true);
           expect(p.reward).toBeGreaterThanOrEqual(5);

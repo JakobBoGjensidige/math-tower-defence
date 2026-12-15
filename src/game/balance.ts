@@ -64,6 +64,8 @@ export const BALANCE = {
   betweenWaves: 25,
   /** Seconds from the start of a level until the first wave starts by itself. */
   firstWaveTimer: 50,
+  /** Campaign HP grows after wave 3; pauses and maths stay unchanged. */
+  campaign: { hpAfterWave: 3, hpPerWave: 0.1, maxHp: 1.7 },
   earlyCallBonusPerSecond: 1,
   earlyCallBonusMax: 10,
   /** Coins paid each time a wave has been fully defeated. 0: coins come from the maths. */
@@ -219,15 +221,16 @@ export const BALANCE = {
     /** Largest change the helper may make in either direction. */
     cap: 0.3,
     /** How far the helper moves each time it looks (it looks every `every` seconds). */
-    step: 0.25,
+    step: 0.15,
     every: 3,
     answerWindow: 8,
     leakWindow: 30,
     strugglingAccuracy: 0.5,
     strugglingLives: 3,
-    strugglingSolveTime: 30,
+    strugglingSolveTime: 20,
+    dominatingAnswers: 3,
     dominatingAccuracy: 0.9,
-    dominatingQuietTime: 30,
+    dominatingQuietTime: 20,
     dominatingSolveTime: 12,
   },
 

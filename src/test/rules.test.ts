@@ -85,7 +85,18 @@ describe("level 1 plays out", () => {
 });
 
 describe("adaptive assist", () => {
-  it("never changes anything by more than 15 %", () => {
+  it("reacts to three fast correct answers and helps after leaks or slow answers", () => {
+    const tracker = new AdaptiveTracker();
+    for (let i = 0; i < 3; i++) tracker.recordAnswer(true, 8);
+    expect(tracker.update(21).enemyHp).toBeGreaterThan(1);
+    tracker.recordLeak(22, 3);
+    for (let i = 0; i < 8; i++) tracker.update(23 + i);
+    expect(tracker.update(31).enemySpeed).toBeLessThan(1);
+    const slow = new AdaptiveTracker();
+    for (let i = 0; i < 3; i++) slow.recordAnswer(true, 25);
+    expect(slow.update(30).enemySpeed).toBeLessThan(1);
+  });
+  it("never changes anything by more than 30 %", () => {
     for (const level of [-5, -1, -0.5, 0, 0.5, 1, 5]) {
       for (const value of Object.values(modsForLevel(level))) {
         expect(value).toBeGreaterThanOrEqual(0.7 - 1e-9);

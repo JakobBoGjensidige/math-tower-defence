@@ -25,7 +25,7 @@ export function assess(p: Performance): -1 | 0 | 1 {
   if (p.answers >= 4 && p.accuracy < A.strugglingAccuracy) return -1;
   if (p.answers >= 3 && p.avgSolveTime > A.strugglingSolveTime) return -1;
   if (
-    p.answers >= 5 &&
+    p.answers >= A.dominatingAnswers &&
     p.accuracy > A.dominatingAccuracy &&
     p.secondsSinceLeak >= A.dominatingQuietTime &&
     p.avgSolveTime <= A.dominatingSolveTime

@@ -9,7 +9,7 @@ import type { LevelConfig } from "./levels";
 import { buildPath, nearestOnPath, pointAt, type Path } from "./pathing";
 import { sellValue, towerRange, updateTowers, upgradeCost } from "./towers";
 import { isBoss, type BuffId, type PowerUpType, type Sfx, type TowerType } from "./types";
-import { endlessScaling, flattenWave, generateEndlessWave, type SpawnEvent } from "./waves";
+import { campaignHp, endlessScaling, flattenWave, generateEndlessWave, type SpawnEvent } from "./waves";
 
 export type Selection =
   | { kind: "pad"; padId: number; x: number; y: number }
@@ -271,7 +271,9 @@ export class Game implements World {
     const def = this.level.endless
       ? generateEndlessWave(n, this.rng, this.paths.length)
       : this.level.waves[this.waveIndex];
-    if (this.level.endless) this.scaling = endlessScaling(n);
+    this.scaling = this.level.endless
+      ? endlessScaling(n)
+      : { hp: this.level.hpMult * campaignHp(n), speed: this.level.speedMult };
     this.queue = def ? flattenWave(def) : [];
     this.waveClock = 0;
     this.spawning = true;
