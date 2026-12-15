@@ -5,6 +5,8 @@ import type { BuffId, DamageKind, EnemyType, PowerUpType, TowerType } from "./ty
  * Distances are in field units (the field is 960 x 600), times in seconds.
  */
 export const FIELD = { w: 960, h: 600 } as const;
+export const GAME_SPEEDS = [1, 2, 5] as const;
+export type GameSpeed = (typeof GAME_SPEEDS)[number];
 
 export interface TowerLevelStats {
   /** Price to build (level 1) or to upgrade to this level. */

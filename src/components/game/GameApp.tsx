@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { playSfx } from "@/game/audio";
-import { BALANCE, MAX_TOWER_LEVEL, towerLevelStats } from "@/game/balance";
+import { BALANCE, GAME_SPEEDS, MAX_TOWER_LEVEL, towerLevelStats } from "@/game/balance";
 import { Game, type HudState } from "@/game/engine";
 import { ENDLESS_LEVEL, getLevel, LEVELS, type LevelConfig } from "@/game/levels";
 import { runLoop } from "@/game/loop";
@@ -242,6 +242,20 @@ function GameView({ level, grade, mathLevel, buffs, onDiamonds, onMenu, onRetry,
             <button className={btn} onClick={() => game.setPaused(!hud.paused)}>{hud.paused ? "Fortsæt" : "Pause"}</button>
           </div>
           {hud.assist && <span className="text-sm font-bold text-muted-foreground">🍀 Hjælpsom tilstand</span>}
+
+          <div role="group" aria-label="Spilhastighed" className="flex items-center gap-2">
+            <span className="text-sm font-bold">Tempo</span>
+            {GAME_SPEEDS.map((speed) => (
+              <button
+                key={speed}
+                className={hud.speed === speed ? btnGo : btn}
+                aria-pressed={hud.speed === speed}
+                onClick={() => game.setSpeed(speed)}
+              >
+                ×{speed}
+              </button>
+            ))}
+          </div>
 
           <button className={`${btnGo} py-2 text-xl`} disabled={!hud.canCallWave} onClick={() => game.callNextWave()}>
             Start næste bølge{hud.callBonus > 0 ? ` (+${hud.callBonus} 🪙)` : ""}

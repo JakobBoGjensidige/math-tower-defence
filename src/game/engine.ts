@@ -1,5 +1,5 @@
 import { AdaptiveTracker, NEUTRAL_MODS, type AdaptiveMods } from "./adaptive";
-import { BALANCE, enemyStats, towerLevelStats } from "./balance";
+import { BALANCE, GAME_SPEEDS, enemyStats, towerLevelStats, type GameSpeed } from "./balance";
 import { updateProjectiles } from "./collisions";
 import { diamondsForStars, mathCoins, starsForLives, streakMultiplier } from "./economy";
 import { burst, floatText, ring, updateParticles } from "./effects";
@@ -55,6 +55,7 @@ export interface HudState {
   streak: number;
   multiplier: number;
   paused: boolean;
+  speed: GameSpeed;
   assist: boolean;
   goldBoost: number;
   cooldowns: Record<PowerUpType, number>;
@@ -105,6 +106,7 @@ export class Game implements World {
   lives: number = BALANCE.startLives;
   waveIndex = -1;
   paused = false;
+  speed: GameSpeed = 1;
   result: GameResult | null = null;
   selection: Selection | null = null;
   aiming: PowerUpType | null = null;
@@ -582,6 +584,12 @@ export class Game implements World {
     this.pushHud();
   }
 
+  setSpeed(speed: GameSpeed): void {
+    if (this.result || !GAME_SPEEDS.includes(speed)) return;
+    this.speed = speed;
+    this.pushHud();
+  }
+
   // ------------------------------------------------------------ HUD
   hud(): HudState {
     const canCall = !this.result && !this.spawning && this.hasMoreWaves;
@@ -596,6 +604,7 @@ export class Game implements World {
       streak: this.streak,
       multiplier: streakMultiplier(this.streak),
       paused: this.paused,
+      speed: this.speed,
       assist: this.opts.adaptiveEnabled && this.mods.enemySpeed < 1,
       goldBoost: Math.ceil(this.goldTimer),
       cooldowns: {

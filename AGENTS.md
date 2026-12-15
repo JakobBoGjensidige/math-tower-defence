@@ -35,3 +35,4 @@ use the editor.
 - Bosses are ordinary enemy types listed in `BOSS_TYPES` (`src/game/types.ts`); ask `isBoss(type)`, never compare with a type name. Why: boss rules (slow resist, name bar, announcement) must cover every boss.
 - After changing coin income or wave data, rerun a bot simulation over all levels and keep the test "a player who never solves a problem loses every level" passing. Why: coins must come from the maths.
 - Tests live in `src/test/`, never under `src/routes/`.
+- Playback speed scales elapsed time in `loop.ts`, not the fixed simulation timestep; increase the frame step budget with speed so ×5 is not capped. Why: preserve combat and economy rules at every speed.
